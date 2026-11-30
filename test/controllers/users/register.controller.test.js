@@ -78,7 +78,6 @@ describe('User register controller', () => {
         }
 
         vi.spyOn(ViewResendEmailService, 'default').mockReturnValue({
-          backLink: { href: '/ext/users/register', text: 'Back' },
           pageTitle: 'Ask for another email'
         })
       })
@@ -99,7 +98,7 @@ describe('User register controller', () => {
       describe('when a request is valid', () => {
         beforeEach(() => {
           vi.spyOn(SubmitResendEmailService, 'default').mockReturnValue({
-            redirectUrl: '/ext/users/register/resend-email/next'
+            redirectUrl: '/ext/users/register/resend-email/check-email'
           })
         })
 
@@ -107,7 +106,7 @@ describe('User register controller', () => {
           const response = await server.inject(options)
 
           expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-          expect(response.headers.location).toEqual('/ext/users/register/resend-email/next')
+          expect(response.headers.location).toEqual('/ext/users/register/resend-email/check-email')
         })
       })
 

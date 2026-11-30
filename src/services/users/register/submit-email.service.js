@@ -8,7 +8,7 @@ import { formatEmail, formatValidationResult } from 'water-abstraction-engine/pr
 
 import CreateAccountService from './create-account.service.js'
 import EmailPresenter from '../../../presenters/users/register/email.presenter.js'
-import EmailValidator from '../../../validators/users/register/email.validator.js'
+import EmailValidator from '../../../validators/email.validator.js'
 
 /**
  * Orchestrates validating the data for the '/users/register/{sessionId}/email' page

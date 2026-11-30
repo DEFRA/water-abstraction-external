@@ -65,7 +65,7 @@ export async function submitEmail(request, h) {
 export async function submitResendEmail(request, h) {
   const { payload } = request
 
-  const pageData = SubmitResendEmailService(payload)
+  const pageData = await SubmitResendEmailService(payload)
 
   if (pageData.error) {
     return h.view('users/register/resend-email.njk', pageData)
