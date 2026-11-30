@@ -9,10 +9,12 @@ import {
   setupCreatePassword,
   submitCreatePassword,
   submitEmail,
+  submitResendEmail,
   viewCheckEmail,
   viewCreatePassword,
   viewEmail,
-  viewRegister
+  viewRegister,
+  viewResendEmail
 } from '../../controllers/users/register.controller.js'
 
 export default [
@@ -79,5 +81,21 @@ export default [
       handler: submitCreatePassword
     },
     path: '/users/register/{sessionId}/create-password'
+  },
+  {
+    method: 'GET',
+    options: {
+      auth: false,
+      handler: viewResendEmail
+    },
+    path: '/users/register/resend-email'
+  },
+  {
+    method: 'POST',
+    options: {
+      auth: false,
+      handler: submitResendEmail
+    },
+    path: '/users/register/resend-email'
   }
 ]

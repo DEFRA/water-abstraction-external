@@ -12,10 +12,12 @@ import * as InitiateCreatePasswordSessionService from '../../../src/services/use
 import * as InitiateSessionService from '../../../src/services/users/register/initiate-session.service.js'
 import * as SubmitCreatePasswordService from '../../../src/services/users/register/submit-create-password.service.js'
 import * as SubmitEmailService from '../../../src/services/users/register/submit-email.service.js'
+import * as SubmitResendEmailService from '../../../src/services/users/register/submit-resend-email.service.js'
 import * as ViewCheckEmailService from '../../../src/services/users/register/view-check-email.service.js'
 import * as ViewCreatePasswordService from '../../../src/services/users/register/view-create-password.service.js'
 import * as ViewEmailService from '../../../src/services/users/register/view-email.service.js'
 import * as ViewRegisterService from '../../../src/services/users/register/view-register.service.js'
+import * as ViewResendEmailService from '../../../src/services/users/register/view-resend-email.service.js'
 
 // For running our service
 import { init } from '../../../src/server.js'
@@ -63,6 +65,71 @@ describe('User register controller', () => {
 
         expect(response.statusCode).toEqual(HTTP_STATUS_OK)
         expect(response.payload).toContain('Create an account to manage your water abstraction licence online')
+      })
+    })
+  })
+
+  describe('/users/register/resend-email', () => {
+    describe('GET', () => {
+      beforeEach(() => {
+        options = {
+          method: 'GET',
+          url: '/users/register/resend-email'
+        }
+
+        vi.spyOn(ViewResendEmailService, 'default').mockReturnValue({
+          backLink: { href: '/ext/users/register', text: 'Back' },
+          pageTitle: 'Ask for another email'
+        })
+      })
+
+      it('returns the page successfully', async () => {
+        const response = await server.inject(options)
+
+        expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+        expect(response.payload).toContain('Ask for another email')
+      })
+    })
+
+    describe('POST', () => {
+      beforeEach(() => {
+        options = postRequestOptions('/users/register/resend-email', {}, null)
+      })
+
+      describe('when a request is valid', () => {
+        beforeEach(() => {
+          vi.spyOn(SubmitResendEmailService, 'default').mockReturnValue({
+            redirectUrl: '/ext/users/register/resend-email/next'
+          })
+        })
+
+        it('redirects to the next page', async () => {
+          const response = await server.inject(options)
+
+          expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
+          expect(response.headers.location).toEqual('/ext/users/register/resend-email/next')
+        })
+      })
+
+      describe('when a request is invalid', () => {
+        beforeEach(() => {
+          vi.spyOn(SubmitResendEmailService, 'default').mockReturnValue({
+            error: {
+              errorList: [
+                { href: '#email', text: 'Enter an email address in the right format, for example, name@example.com' }
+              ]
+            },
+            pageTitle: 'Ask for another email'
+          })
+        })
+
+        it('re-renders the page with an error message', async () => {
+          const response = await server.inject(options)
+
+          expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+          expect(response.payload).toContain('There is a problem')
+          expect(response.payload).toContain('Enter an email address in the right format')
+        })
       })
     })
   })
