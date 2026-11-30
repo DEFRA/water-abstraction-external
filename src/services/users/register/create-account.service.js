@@ -15,9 +15,13 @@ import UpdateResetGuidDal from '../../../dal/users/update-reset-guid.dal.js'
 /**
  * Creates an external user account for the email address, or handles an account that already exists
  *
- * If an account already exists for the email address, the user is given a new reset GUID and sent an email with links
- * to sign in or reset their password. Otherwise, the user is created and sent an email with the link to set up their
- * account.
+ * If an account already exists for the email address and the user has signed in before, they are given a new reset GUID
+ * and sent an email with links to sign in or reset their password.
+ *
+ * If the account exists but the user has never signed in, they have not finished creating their account (they have not
+ * set a password). They are given a new reset GUID and sent the verification email again, so they can set one.
+ *
+ * Otherwise, the user is created and sent an email with the link to set up their account.
  *
  * If the existing account is disabled we do nothing, so no email is sent. The legacy IDM also refuses to send to a
  * disabled user. The caller still shows the same check email page, so we do not reveal that the account exists.
@@ -29,25 +33,41 @@ import UpdateResetGuidDal from '../../../dal/users/update-reset-guid.dal.js'
 export default async function createAccountService(email) {
   const existingUser = await FetchUserByEmailDal(email)
 
-  if (existingUser && !existingUser.enabled) {
-    return
+  if (!existingUser) {
+    await _newUser(email)
+  } else if (existingUser.enabled && existingUser.lastLogin) {
+    await _existingUser(existingUser, email)
+  } else if (existingUser.enabled) {
+    await _existingUserNeverSignedIn(existingUser, email)
   }
+}
 
-  if (existingUser) {
-    const resetGuid = await UpdateResetGuidDal(existingUser.id)
+async function _existingUser(existingUser, email) {
+  const resetGuid = await UpdateResetGuidDal(existingUser.id)
 
-    const notificationData = ExistingUserNotificationPresenter(email, resetGuid)
+  const notificationData = ExistingUserNotificationPresenter(email, resetGuid)
 
-    const notification = await CreateNotificationDal(notificationData)
+  const notification = await CreateNotificationDal(notificationData)
 
-    SendResetPasswordEmailService(notification)
-  } else {
-    const user = await CreateUserDal(email)
+  SendResetPasswordEmailService(notification)
+}
 
-    const notificationData = NewUserNotificationPresenter(email, user.resetGuid)
+async function _existingUserNeverSignedIn(existingUser, email) {
+  const resetGuid = await UpdateResetGuidDal(existingUser.id)
 
-    const notification = await CreateNotificationDal(notificationData)
+  const notificationData = NewUserNotificationPresenter(email, resetGuid)
 
-    SendVerificationEmailService(notification)
-  }
+  const notification = await CreateNotificationDal(notificationData)
+
+  SendVerificationEmailService(notification)
+}
+
+async function _newUser(email) {
+  const user = await CreateUserDal(email)
+
+  const notificationData = NewUserNotificationPresenter(email, user.resetGuid)
+
+  const notification = await CreateNotificationDal(notificationData)
+
+  SendVerificationEmailService(notification)
 }
