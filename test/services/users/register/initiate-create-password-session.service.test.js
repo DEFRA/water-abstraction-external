@@ -77,10 +77,10 @@ describe('Users - Register - Initiate Create Password Session service', () => {
         vi.spyOn(FetchUserByResetGuidDal, 'default').mockResolvedValue(user)
       })
 
-      it('creates a session containing the user', async () => {
+      it('creates a session without the user', async () => {
         await InitiateCreatePasswordSessionService(resetGuid, yarStub)
 
-        expect(CreateSessionDal.default).toHaveBeenCalledWith({ user })
+        expect(CreateSessionDal.default).toHaveBeenCalledWith()
       })
 
       it('sets the link expired notification', async () => {
@@ -109,10 +109,10 @@ describe('Users - Register - Initiate Create Password Session service', () => {
         vi.spyOn(FetchUserByResetGuidDal, 'default').mockResolvedValue(user)
       })
 
-      it('creates a session containing the user', async () => {
+      it('creates a session without the user', async () => {
         await InitiateCreatePasswordSessionService(resetGuid, yarStub)
 
-        expect(CreateSessionDal.default).toHaveBeenCalledWith({ user })
+        expect(CreateSessionDal.default).toHaveBeenCalledWith()
       })
 
       it('sets the link expired notification', async () => {
@@ -143,7 +143,7 @@ describe('Users - Register - Initiate Create Password Session service', () => {
     it('creates a session without a user', async () => {
       await InitiateCreatePasswordSessionService(resetGuid, yarStub)
 
-      expect(CreateSessionDal.default).toHaveBeenCalledWith({ user: undefined })
+      expect(CreateSessionDal.default).toHaveBeenCalledWith()
     })
 
     it('sets the link expired notification', async () => {

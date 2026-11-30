@@ -91,9 +91,13 @@ describe('Users - Register - Create Account service', () => {
     })
   })
 
-  describe('when an account already exists for the email address', () => {
+  describe('when an account already exists for the email address and the user has signed in before', () => {
     beforeEach(() => {
-      fetchUserByEmailStub.mockResolvedValue({ enabled: true, id: 123 })
+      fetchUserByEmailStub.mockResolvedValue({
+        enabled: true,
+        id: 123,
+        lastLogin: new Date('2026-11-01T10:00:00.000Z')
+      })
     })
 
     it('does not create the user', async () => {
@@ -117,6 +121,34 @@ describe('Users - Register - Create Account service', () => {
       })
       expect(sendResetPasswordEmailStub).toHaveBeenCalledWith(notification)
       expect(sendVerificationEmailStub).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('when an account already exists for the email address but the user has never signed in', () => {
+    beforeEach(() => {
+      fetchUserByEmailStub.mockResolvedValue({ enabled: true, id: 123, lastLogin: null })
+    })
+
+    it('does not create the user', async () => {
+      await CreateAccountService(email)
+
+      expect(createUserStub).not.toHaveBeenCalled()
+    })
+
+    it('sets a new reset GUID, creates the new user notification and sends the verification email', async () => {
+      await CreateAccountService(email)
+
+      expect(updateResetGuidStub).toHaveBeenCalledWith(123)
+      expect(createNotificationStub).toHaveBeenCalledWith({
+        messageRef: 'new_user_verification_email',
+        messageType: 'email',
+        personalisation: {
+          link: `${domains.external}/ext/users/register/setup/create-password/${resetGuid}`
+        },
+        recipient: email
+      })
+      expect(sendVerificationEmailStub).toHaveBeenCalledWith(notification)
+      expect(sendResetPasswordEmailStub).not.toHaveBeenCalled()
     })
   })
 })

@@ -25,7 +25,7 @@ describe('Users - Fetch User By Email DAL', () => {
     it('returns the matching user', async () => {
       const result = await FetchUserByEmailDal(email)
 
-      expect(result).toEqual({ enabled: true, id: user.id })
+      expect(result).toEqual({ enabled: true, id: user.id, lastLogin: null })
     })
   })
 
@@ -42,7 +42,7 @@ describe('Users - Fetch User By Email DAL', () => {
     it('returns the matching user', async () => {
       const result = await FetchUserByEmailDal(mixedCaseEmail.toLowerCase())
 
-      expect(result).toEqual({ enabled: true, id: mixedCaseUser.id })
+      expect(result).toEqual({ enabled: true, id: mixedCaseUser.id, lastLogin: null })
     })
   })
 
@@ -59,7 +59,7 @@ describe('Users - Fetch User By Email DAL', () => {
     it('returns the matching user flagged as not enabled', async () => {
       const result = await FetchUserByEmailDal(disabledEmail)
 
-      expect(result).toEqual({ enabled: false, id: disabledUser.id })
+      expect(result).toEqual({ enabled: false, id: disabledUser.id, lastLogin: null })
     })
   })
 

@@ -4,7 +4,7 @@
  */
 
 import UserModel from 'water-abstraction-engine/models/user.model.js'
-import { generateUUID } from 'water-abstraction-engine/lib/general.lib.js'
+import { generateUUID, timestampForPostgres } from 'water-abstraction-engine/lib/general.lib.js'
 
 /**
  * Set a new reset GUID for a user
@@ -16,9 +16,15 @@ import { generateUUID } from 'water-abstraction-engine/lib/general.lib.js'
  * with a link to sign in and a link to reset their password, and the reset link needs a valid GUID. An existing user
  * often has no reset GUID, because it is cleared (set to null) once a password has been set using it.
  *
+ * We also need it when someone registers again with an email address whose account was created but never used (the user
+ * has never signed in). They are sent the verification email again, with a link to set their password.
+ *
  * This matches the legacy IDM `resetPassword` behaviour, which generates a new GUID before sending the email. Legacy
  * would reuse a GUID created in the last day, but nothing ever sets `reset_guid_date_created`, so in practice it always
  * generates a new one, as we do here. A new GUID means the reset link in any email sent before this one stops working.
+ *
+ * Unlike legacy, we also set `resetGuidCreatedAt`. The create password link expires 48 hours after it, so without this
+ * a re-sent verification email would carry a link that has already expired.
  *
  * @param {number} id - The ID of the user to update
  *
@@ -27,7 +33,7 @@ import { generateUUID } from 'water-abstraction-engine/lib/general.lib.js'
 export default async function updateResetGuidDal(id) {
   const resetGuid = generateUUID()
 
-  await UserModel.query().patch({ resetGuid }).findById(id)
+  await UserModel.query().patch({ resetGuid, resetGuidCreatedAt: timestampForPostgres() }).findById(id)
 
   return resetGuid
 }
