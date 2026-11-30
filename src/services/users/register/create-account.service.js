@@ -35,31 +35,29 @@ export default async function createAccountService(email) {
 
   if (!existingUser) {
     await _newUser(email)
-  } else if (existingUser.enabled && existingUser.lastLogin) {
+  }
+
+  if (existingUser?.enabled) {
     await _existingUser(existingUser, email)
-  } else if (existingUser.enabled) {
-    await _existingUserNeverSignedIn(existingUser, email)
   }
 }
 
 async function _existingUser(existingUser, email) {
   const resetGuid = await UpdateResetGuidDal(existingUser.id)
 
-  const notificationData = ExistingUserNotificationPresenter(email, resetGuid)
+  if (existingUser.lastLogin) {
+    const notificationData = ExistingUserNotificationPresenter(email, resetGuid)
 
-  const notification = await CreateNotificationDal(notificationData)
+    const notification = await CreateNotificationDal(notificationData)
 
-  SendResetPasswordEmailService(notification)
-}
+    SendResetPasswordEmailService(notification)
+  } else {
+    const notificationData = NewUserNotificationPresenter(email, resetGuid)
 
-async function _existingUserNeverSignedIn(existingUser, email) {
-  const resetGuid = await UpdateResetGuidDal(existingUser.id)
+    const notification = await CreateNotificationDal(notificationData)
 
-  const notificationData = NewUserNotificationPresenter(email, resetGuid)
-
-  const notification = await CreateNotificationDal(notificationData)
-
-  SendVerificationEmailService(notification)
+    SendVerificationEmailService(notification)
+  }
 }
 
 async function _newUser(email) {

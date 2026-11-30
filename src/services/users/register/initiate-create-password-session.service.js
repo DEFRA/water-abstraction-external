@@ -28,17 +28,7 @@ export default async function initiateCreatePasswordSessionService(resetGuid, ya
   const user = await FetchUserByResetGuidDal(resetGuid)
 
   if (!user || _expired(user.resetGuidCreatedAt)) {
-    const session = await CreateSessionDal()
-
-    flashNotification(
-      yar,
-      'Link expired',
-      `Links only work for ${LINK_EXPIRY_IN_HOURS} hours, and only the most recent link we sent works.`
-    )
-
-    return {
-      redirectUrl: `/ext/users/register/${session.id}/email`
-    }
+    return _linkExpired(yar)
   }
 
   const session = await CreateSessionDal({ user })
@@ -58,4 +48,18 @@ function _expired(resetGuidCreatedAt) {
   expiresAt.setHours(expiresAt.getHours() + LINK_EXPIRY_IN_HOURS)
 
   return new Date() > expiresAt
+}
+
+async function _linkExpired(yar) {
+  const session = await CreateSessionDal()
+
+  flashNotification(
+    yar,
+    'Link expired',
+    `Links only work for ${LINK_EXPIRY_IN_HOURS} hours, and only the most recent link we sent works.`
+  )
+
+  return {
+    redirectUrl: `/ext/users/register/${session.id}/email`
+  }
 }
