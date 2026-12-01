@@ -1,34 +1,46 @@
 // Test framework
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 // Test helpers
-import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
-
-// Things we need to stub
-import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
+import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 
 // Thing under test
 import ViewCheckEmailService from '../../../../src/services/users/register/view-check-email.service.js'
 
 describe('Users - Register - View Check Email service', () => {
-  let session
+  let yarStub
 
   beforeEach(() => {
-    session = SessionModelStub({ email: 'licences@bigfarm.co.uk' })
-
-    vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
+    yarStub = YarStub()
   })
 
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
+  describe('when the email address has been flashed', () => {
+    beforeEach(() => {
+      yarStub.flash.mockReturnValue(['licences@bigfarm.co.uk'])
+    })
 
-  describe('when called', () => {
-    it('returns page data for the view', async () => {
-      const result = await ViewCheckEmailService(session.id)
+    it('returns page data for the view, with the email address', () => {
+      const result = ViewCheckEmailService(yarStub)
 
+      expect(yarStub.flash).toHaveBeenCalledWith('email')
       expect(result).toEqual({
         email: 'licences@bigfarm.co.uk',
+        pageTitle: 'Confirm your email address',
+        sendAgainLink: '/send-again'
+      })
+    })
+  })
+
+  describe('when the email address has not been flashed', () => {
+    beforeEach(() => {
+      yarStub.flash.mockReturnValue([])
+    })
+
+    it('returns page data for the view, without the email address', () => {
+      const result = ViewCheckEmailService(yarStub)
+
+      expect(result).toEqual({
+        email: undefined,
         pageTitle: 'Confirm your email address',
         sendAgainLink: '/send-again'
       })

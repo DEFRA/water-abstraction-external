@@ -185,33 +185,48 @@ describe('User register controller', () => {
     })
   })
 
-  describe('/users/register/{sessionId}/check-email', () => {
-    let sessionId
-
-    beforeEach(() => {
-      sessionId = generateUUID()
-    })
-
+  describe('/users/register/check-email', () => {
     describe('GET', () => {
       beforeEach(() => {
         options = {
           method: 'GET',
-          url: `/users/register/${sessionId}/check-email`
+          url: '/users/register/check-email'
         }
+      })
 
-        vi.spyOn(ViewCheckEmailService, 'default').mockResolvedValue({
-          email: 'licences@bigfarm.co.uk',
-          pageTitle: 'Confirm your email address',
-          sendAgainLink: '/send-again'
+      describe('when the email address has been flashed', () => {
+        beforeEach(() => {
+          vi.spyOn(ViewCheckEmailService, 'default').mockReturnValue({
+            email: 'licences@bigfarm.co.uk',
+            pageTitle: 'Confirm your email address',
+            sendAgainLink: '/send-again'
+          })
+        })
+
+        it('returns the page successfully', async () => {
+          const response = await server.inject(options)
+
+          expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+          expect(response.payload).toContain('Confirm your email address')
+          expect(response.payload).toContain('licences@bigfarm.co.uk')
         })
       })
 
-      it('returns the page successfully', async () => {
-        const response = await server.inject(options)
+      describe('when the email address has not been flashed', () => {
+        beforeEach(() => {
+          vi.spyOn(ViewCheckEmailService, 'default').mockReturnValue({
+            pageTitle: 'Confirm your email address',
+            sendAgainLink: '/send-again'
+          })
+        })
 
-        expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-        expect(response.payload).toContain('Confirm your email address')
-        expect(response.payload).toContain('licences@bigfarm.co.uk')
+        it('returns the page successfully', async () => {
+          const response = await server.inject(options)
+
+          expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+          expect(response.payload).toContain('Confirm your email address')
+          expect(response.payload).toContain('We have sent you a link.')
+        })
       })
     })
   })
@@ -319,7 +334,7 @@ describe('User register controller', () => {
       describe('when a request is valid', () => {
         beforeEach(() => {
           vi.spyOn(SubmitEmailService, 'default').mockResolvedValue({
-            redirectUrl: `/ext/users/register/${sessionId}/check-email`
+            redirectUrl: '/ext/users/register/check-email'
           })
         })
 
@@ -327,7 +342,7 @@ describe('User register controller', () => {
           const response = await server.inject(options)
 
           expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-          expect(response.headers.location).toEqual(`/ext/users/register/${sessionId}/check-email`)
+          expect(response.headers.location).toEqual('/ext/users/register/check-email')
         })
       })
 

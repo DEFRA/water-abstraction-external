@@ -3,6 +3,7 @@
  * @module SubmitEmailService
  */
 
+import DeleteSessionDal from 'water-abstraction-engine/dal/delete-session.dal.js'
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatEmail, formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
@@ -13,28 +14,34 @@ import EmailValidator from '../../../validators/email.validator.js'
 /**
  * Orchestrates validating the data for the '/users/register/{sessionId}/email' page
  *
- * If valid, the email address is saved to the session and the account is created (or the existing account holder is
- * emailed). Either way the user is redirected to the check email page, so we do not reveal whether an account exists.
+ * If valid, the account is created (or the existing account holder is emailed) and the session is deleted. The email
+ * address is flashed so the check email page can show it. Either way the user is redirected to the check email page,
+ * so we do not reveal whether an account exists.
  *
  * If invalid, the page data is returned with the validation errors.
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
+ * @param {object} yar - The Hapi `request.yar` session manager passed on by the controller
  *
  * @returns {Promise<object>} The redirect URL, or the data formatted for the view template with errors
  */
-export default async function submitEmailService(sessionId, payload) {
+export default async function submitEmailService(sessionId, payload, yar) {
   const session = await FetchSessionDal(sessionId)
 
   const validationResult = _validate(payload)
 
   if (!validationResult) {
-    await _save(session, payload)
+    const email = formatEmail(payload.email)
 
-    await CreateAccountService(session.email)
+    await CreateAccountService(email)
+
+    await DeleteSessionDal(sessionId)
+
+    yar.flash('email', email)
 
     return {
-      redirectUrl: `/ext/users/register/${sessionId}/check-email`
+      redirectUrl: '/ext/users/register/check-email'
     }
   }
 
@@ -46,12 +53,6 @@ export default async function submitEmailService(sessionId, payload) {
     error: validationResult,
     ...pageData
   }
-}
-
-async function _save(session, payload) {
-  session.email = formatEmail(payload.email)
-
-  return session.$update()
 }
 
 function _validate(payload) {
