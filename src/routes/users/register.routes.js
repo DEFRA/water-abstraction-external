@@ -64,7 +64,7 @@ export default [
       auth: false,
       handler: viewCheckEmail
     },
-    path: '/users/register/{sessionId}/check-email'
+    path: '/users/register/check-email'
   },
   {
     method: 'GET',

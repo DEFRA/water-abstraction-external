@@ -1,6 +1,10 @@
 {% extends 'layout.njk' %}
 
 {% block pageContent %}
-  <p class="govuk-body">We have sent a link to <span class="govuk-!-font-weight-bold">{{ email }}</span></p>
+  {% if email %}
+    <p class="govuk-body">We have sent a link to <span class="govuk-!-font-weight-bold">{{ email }}</span></p>
+  {% else %}
+    <p class="govuk-body">We have sent you a link.</p>
+  {% endif %}
   <p class="govuk-body"><a class="govuk-link" href="{{ sendAgainLink }}">I have not received the email</a></p>
 {% endblock %}

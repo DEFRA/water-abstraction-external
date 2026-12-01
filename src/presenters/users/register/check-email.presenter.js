@@ -1,18 +1,16 @@
 /**
- * Formats data for the '/users/register/{sessionId}/check-email' page
+ * Formats data for the '/users/register/check-email' page
  * @module CheckEmailPresenter
  */
 
 /**
- * Formats data for the '/users/register/{sessionId}/check-email' page
+ * Formats data for the '/users/register/check-email' page
  *
- * @param {object} session - The session instance
+ * @param {string} [email] - The email address flashed when the user submitted it, if any
  *
  * @returns {object} The data formatted for the view template
  */
-export default function checkEmailPresenter(session) {
-  const { email } = session
-
+export default function checkEmailPresenter(email) {
   return {
     email,
     pageTitle: 'Confirm your email address',

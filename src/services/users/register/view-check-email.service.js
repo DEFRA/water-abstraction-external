@@ -1,21 +1,21 @@
 /**
- * Orchestrates fetching and presenting the data for the '/users/register/{sessionId}/check-email' page
+ * Orchestrates presenting the data for the '/users/register/check-email' page
  * @module ViewCheckEmailService
  */
-
-import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 import CheckEmailPresenter from '../../../presenters/users/register/check-email.presenter.js'
 
 /**
- * Orchestrates fetching and presenting the data for the '/users/register/{sessionId}/check-email' page
+ * Orchestrates presenting the data for the '/users/register/check-email' page
  *
- * @param {string} sessionId - The UUID of the current session
+ * The email address is flashed when the user submits it, so it is only shown the first time the page is viewed.
  *
- * @returns {Promise<object>} The data formatted for the view template
+ * @param {object} yar - The Hapi `request.yar` session manager passed on by the controller
+ *
+ * @returns {object} The data formatted for the view template
  */
-export default async function viewCheckEmailService(sessionId) {
-  const session = await FetchSessionDal(sessionId)
+export default function viewCheckEmailService(yar) {
+  const [email] = yar.flash('email')
 
-  return CheckEmailPresenter(session)
+  return CheckEmailPresenter(email)
 }

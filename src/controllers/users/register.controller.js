@@ -50,10 +50,11 @@ export async function submitCreatePassword(request, h) {
 export async function submitEmail(request, h) {
   const {
     payload,
-    params: { sessionId }
+    params: { sessionId },
+    yar
   } = request
 
-  const pageData = await SubmitEmailService(sessionId, payload)
+  const pageData = await SubmitEmailService(sessionId, payload, yar)
 
   if (pageData.error) {
     return h.view('users/register/email.njk', pageData)
@@ -75,11 +76,9 @@ export async function submitResendEmail(request, h) {
 }
 
 export async function viewCheckEmail(request, h) {
-  const {
-    params: { sessionId }
-  } = request
+  const { yar } = request
 
-  const pageData = await ViewCheckEmailService(sessionId)
+  const pageData = ViewCheckEmailService(yar)
 
   return h.view('users/register/check-email.njk', pageData)
 }
