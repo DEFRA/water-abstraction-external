@@ -12,7 +12,7 @@ describe('Users - Register - Check Email presenter', () => {
       expect(result).toEqual({
         email: 'licences@bigfarm.co.uk',
         pageTitle: 'Confirm your email address',
-        sendAgainLink: '/send-again'
+        sendAgainLink: '/ext/users/register/resend-email'
       })
     })
   })
@@ -24,7 +24,7 @@ describe('Users - Register - Check Email presenter', () => {
       expect(result).toEqual({
         email: undefined,
         pageTitle: 'Confirm your email address',
-        sendAgainLink: '/send-again'
+        sendAgainLink: '/ext/users/register/resend-email'
       })
     })
   })
