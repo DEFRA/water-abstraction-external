@@ -2,9 +2,9 @@
 import { describe, expect, it } from 'vitest'
 
 // Thing under test
-import EmailValidator from '../../../../src/validators/users/register/email.validator.js'
+import EmailValidator from '../../src/validators/email.validator.js'
 
-describe('Users - Register - Email validator', () => {
+describe('Email validator', () => {
   describe('when valid data is provided', () => {
     it('confirms the data is valid', () => {
       const result = EmailValidator({ email: 'licences@bigfarm.co.uk' })

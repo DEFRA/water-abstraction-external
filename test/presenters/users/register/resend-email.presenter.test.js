@@ -10,11 +10,18 @@ describe('Users - Register - Resend Email Presenter', () => {
       const result = ResendEmailPresenter()
 
       expect(result).toEqual({
-        backLink: {
-          href: '',
-          text: 'Back'
-        },
-        pageTitle: ''
+        email: null,
+        pageTitle: 'Ask for another email'
+      })
+    })
+  })
+
+  describe('the "email" property', () => {
+    describe('when an email address has been entered', () => {
+      it('returns the email address in lowercase', () => {
+        const result = ResendEmailPresenter('Licences@BigFarm.co.uk')
+
+        expect(result.email).toEqual('licences@bigfarm.co.uk')
       })
     })
   })

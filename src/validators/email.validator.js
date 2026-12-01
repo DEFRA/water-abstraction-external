@@ -1,5 +1,5 @@
 /**
- * Validates data submitted for the '/users/register/{sessionId}/email' page
+ * Validates a submitted email address
  *
  * @module EmailValidator
  */
@@ -10,7 +10,7 @@ const INVALID_EMAIL_MESSAGE = 'Enter an email address in the right format, for e
 const MAX_LENGTH = 254
 
 /**
- * Validates data submitted for the '/users/register/{sessionId}/email' page
+ * Validates a submitted email address
  *
  * @param {object} payload - The payload from the request to be validated
  *
