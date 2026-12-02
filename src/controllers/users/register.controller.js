@@ -13,6 +13,7 @@ import ViewCheckEmailService from '../../services/users/register/view-check-emai
 import ViewCreatePasswordService from '../../services/users/register/view-create-password.service.js'
 import ViewEmailService from '../../services/users/register/view-email.service.js'
 import ViewRegisterService from '../../services/users/register/view-register.service.js'
+import ViewResendCheckEmailService from '../../services/users/register/view-resend-check-email.service.js'
 import ViewResendEmailService from '../../services/users/register/view-resend-email.service.js'
 
 export async function setup(_request, h) {
@@ -108,6 +109,12 @@ export async function viewRegister(_request, h) {
   const pageData = ViewRegisterService()
 
   return h.view('users/register/view.njk', pageData)
+}
+
+export async function viewResendCheckEmail(_request, h) {
+  const pageData = ViewResendCheckEmailService()
+
+  return h.view('users/register/resend-check-email.njk', pageData)
 }
 
 export async function viewResendEmail(_request, h) {

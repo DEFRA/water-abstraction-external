@@ -14,6 +14,7 @@ import {
   viewCreatePassword,
   viewEmail,
   viewRegister,
+  viewResendCheckEmail,
   viewResendEmail
 } from '../../controllers/users/register.controller.js'
 
@@ -97,5 +98,13 @@ export default [
       handler: submitResendEmail
     },
     path: '/users/register/resend-email'
+  },
+  {
+    method: 'GET',
+    options: {
+      auth: false,
+      handler: viewResendCheckEmail
+    },
+    path: '/users/register/resend-email/check-email'
   }
 ]

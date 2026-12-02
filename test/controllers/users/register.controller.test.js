@@ -17,6 +17,7 @@ import * as ViewCheckEmailService from '../../../src/services/users/register/vie
 import * as ViewCreatePasswordService from '../../../src/services/users/register/view-create-password.service.js'
 import * as ViewEmailService from '../../../src/services/users/register/view-email.service.js'
 import * as ViewRegisterService from '../../../src/services/users/register/view-register.service.js'
+import * as ViewResendCheckEmailService from '../../../src/services/users/register/view-resend-check-email.service.js'
 import * as ViewResendEmailService from '../../../src/services/users/register/view-resend-email.service.js'
 
 // For running our service
@@ -133,6 +134,30 @@ describe('User register controller', () => {
     })
   })
 
+  describe('/users/register/resend-email/check-email', () => {
+    describe('GET', () => {
+      beforeEach(() => {
+        options = {
+          method: 'GET',
+          url: '/users/register/resend-email/check-email'
+        }
+
+        vi.spyOn(ViewResendCheckEmailService, 'default').mockReturnValue({
+          pageTitle: 'Confirm your email address'
+        })
+      })
+
+      it('returns the page successfully', async () => {
+        const response = await server.inject(options)
+
+        expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+        expect(response.payload).toContain('Confirm your email address')
+        expect(response.payload).toContain('We have sent you a link.')
+        expect(response.payload).toContain('Still not received the email?')
+      })
+    })
+  })
+
   describe('/users/register/setup', () => {
     describe('GET', () => {
       let sessionId
@@ -199,7 +224,7 @@ describe('User register controller', () => {
           vi.spyOn(ViewCheckEmailService, 'default').mockReturnValue({
             email: 'licences@bigfarm.co.uk',
             pageTitle: 'Confirm your email address',
-            sendAgainLink: '/send-again'
+            sendAgainLink: '/ext/users/register/resend-email'
           })
         })
 
@@ -216,7 +241,7 @@ describe('User register controller', () => {
         beforeEach(() => {
           vi.spyOn(ViewCheckEmailService, 'default').mockReturnValue({
             pageTitle: 'Confirm your email address',
-            sendAgainLink: '/send-again'
+            sendAgainLink: '/ext/users/register/resend-email'
           })
         })
 

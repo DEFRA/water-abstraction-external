@@ -14,6 +14,6 @@ export default function checkEmailPresenter(email) {
   return {
     email,
     pageTitle: 'Confirm your email address',
-    sendAgainLink: '/send-again'
+    sendAgainLink: '/ext/users/register/resend-email'
   }
 }
