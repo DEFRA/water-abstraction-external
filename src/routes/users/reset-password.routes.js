@@ -4,7 +4,11 @@
  * @module UserResetPasswordRoutes
  */
 
-import { submitResetPassword, viewResetPassword } from '../../controllers/users/reset-password.controller.js'
+import {
+  submitResetPassword,
+  viewCheckEmail,
+  viewResetPassword
+} from '../../controllers/users/reset-password.controller.js'
 
 export default [
   {
@@ -22,5 +26,13 @@ export default [
       handler: submitResetPassword
     },
     path: '/users/reset-password'
+  },
+  {
+    method: 'GET',
+    options: {
+      auth: false,
+      handler: viewCheckEmail
+    },
+    path: '/users/reset-password/check-email'
   }
 ]
