@@ -77,12 +77,6 @@ describe('Users - Register - Initiate Create Password Session service', () => {
         vi.spyOn(FetchUserByResetGuidDal, 'default').mockResolvedValue(user)
       })
 
-      it('creates a session without the user', async () => {
-        await InitiateCreatePasswordSessionService(resetGuid, yarStub)
-
-        expect(CreateSessionDal.default).toHaveBeenCalledWith()
-      })
-
       it('sets the link expired notification', async () => {
         await InitiateCreatePasswordSessionService(resetGuid, yarStub)
 
@@ -98,7 +92,7 @@ describe('Users - Register - Initiate Create Password Session service', () => {
       it('returns the redirect URL for the enter email page', async () => {
         const result = await InitiateCreatePasswordSessionService(resetGuid, yarStub)
 
-        expect(result).toEqual({ redirectUrl: `/ext/users/register/${sessionId}/email` })
+        expect(result).toEqual({ redirectUrl: `/ext/users/register/email` })
       })
     })
 
@@ -109,12 +103,6 @@ describe('Users - Register - Initiate Create Password Session service', () => {
         vi.spyOn(FetchUserByResetGuidDal, 'default').mockResolvedValue(user)
       })
 
-      it('creates a session without the user', async () => {
-        await InitiateCreatePasswordSessionService(resetGuid, yarStub)
-
-        expect(CreateSessionDal.default).toHaveBeenCalledWith()
-      })
-
       it('sets the link expired notification', async () => {
         await InitiateCreatePasswordSessionService(resetGuid, yarStub)
 
@@ -130,7 +118,7 @@ describe('Users - Register - Initiate Create Password Session service', () => {
       it('returns the redirect URL for the enter email page', async () => {
         const result = await InitiateCreatePasswordSessionService(resetGuid, yarStub)
 
-        expect(result).toEqual({ redirectUrl: `/ext/users/register/${sessionId}/email` })
+        expect(result).toEqual({ redirectUrl: `/ext/users/register/email` })
       })
     })
   })
@@ -138,12 +126,6 @@ describe('Users - Register - Initiate Create Password Session service', () => {
   describe('when no user has the reset GUID', () => {
     beforeEach(() => {
       vi.spyOn(FetchUserByResetGuidDal, 'default').mockResolvedValue(undefined)
-    })
-
-    it('creates a session without a user', async () => {
-      await InitiateCreatePasswordSessionService(resetGuid, yarStub)
-
-      expect(CreateSessionDal.default).toHaveBeenCalledWith()
     })
 
     it('sets the link expired notification', async () => {
@@ -161,7 +143,7 @@ describe('Users - Register - Initiate Create Password Session service', () => {
     it('returns the redirect URL for the enter email page', async () => {
       const result = await InitiateCreatePasswordSessionService(resetGuid, yarStub)
 
-      expect(result).toEqual({ redirectUrl: `/ext/users/register/${sessionId}/email` })
+      expect(result).toEqual({ redirectUrl: `/ext/users/register/email` })
     })
   })
 })
