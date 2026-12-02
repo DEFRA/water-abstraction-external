@@ -5,7 +5,6 @@
  */
 
 import {
-  setup,
   setupCreatePassword,
   submitCreatePassword,
   submitEmail,
@@ -14,6 +13,7 @@ import {
   viewCreatePassword,
   viewEmail,
   viewRegister,
+  viewResendCheckEmail,
   viewResendEmail
 } from '../../controllers/users/register.controller.js'
 
@@ -30,14 +30,6 @@ export default [
     method: 'GET',
     options: {
       auth: false,
-      handler: setup
-    },
-    path: '/users/register/setup'
-  },
-  {
-    method: 'GET',
-    options: {
-      auth: false,
       handler: setupCreatePassword
     },
     path: '/users/register/setup/create-password/{resetGuid}'
@@ -48,7 +40,7 @@ export default [
       auth: false,
       handler: viewEmail
     },
-    path: '/users/register/{sessionId}/email'
+    path: '/users/register/email'
   },
   {
     method: 'POST',
@@ -56,7 +48,7 @@ export default [
       auth: false,
       handler: submitEmail
     },
-    path: '/users/register/{sessionId}/email'
+    path: '/users/register/email'
   },
   {
     method: 'GET',
@@ -97,5 +89,13 @@ export default [
       handler: submitResendEmail
     },
     path: '/users/register/resend-email'
+  },
+  {
+    method: 'GET',
+    options: {
+      auth: false,
+      handler: viewResendCheckEmail
+    },
+    path: '/users/register/resend-email/check-email'
   }
 ]

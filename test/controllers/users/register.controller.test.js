@@ -9,7 +9,6 @@ import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
 import * as InitiateCreatePasswordSessionService from '../../../src/services/users/register/initiate-create-password-session.service.js'
-import * as InitiateSessionService from '../../../src/services/users/register/initiate-session.service.js'
 import * as SubmitCreatePasswordService from '../../../src/services/users/register/submit-create-password.service.js'
 import * as SubmitEmailService from '../../../src/services/users/register/submit-email.service.js'
 import * as SubmitResendEmailService from '../../../src/services/users/register/submit-resend-email.service.js'
@@ -17,6 +16,7 @@ import * as ViewCheckEmailService from '../../../src/services/users/register/vie
 import * as ViewCreatePasswordService from '../../../src/services/users/register/view-create-password.service.js'
 import * as ViewEmailService from '../../../src/services/users/register/view-email.service.js'
 import * as ViewRegisterService from '../../../src/services/users/register/view-register.service.js'
+import * as ViewResendCheckEmailService from '../../../src/services/users/register/view-resend-check-email.service.js'
 import * as ViewResendEmailService from '../../../src/services/users/register/view-resend-email.service.js'
 
 // For running our service
@@ -133,26 +133,26 @@ describe('User register controller', () => {
     })
   })
 
-  describe('/users/register/setup', () => {
+  describe('/users/register/resend-email/check-email', () => {
     describe('GET', () => {
-      let sessionId
-
       beforeEach(() => {
-        sessionId = generateUUID()
-
         options = {
           method: 'GET',
-          url: '/users/register/setup'
+          url: '/users/register/resend-email/check-email'
         }
 
-        vi.spyOn(InitiateSessionService, 'default').mockResolvedValue({ id: sessionId })
+        vi.spyOn(ViewResendCheckEmailService, 'default').mockReturnValue({
+          pageTitle: 'Confirm your email address'
+        })
       })
 
-      it('redirects to the email page', async () => {
+      it('returns the page successfully', async () => {
         const response = await server.inject(options)
 
-        expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-        expect(response.headers.location).toEqual(`/ext/users/register/${sessionId}/email`)
+        expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+        expect(response.payload).toContain('Confirm your email address')
+        expect(response.payload).toContain('We have sent you a link.')
+        expect(response.payload).toContain('Still not received the email?')
       })
     })
   })
@@ -199,7 +199,7 @@ describe('User register controller', () => {
           vi.spyOn(ViewCheckEmailService, 'default').mockReturnValue({
             email: 'licences@bigfarm.co.uk',
             pageTitle: 'Confirm your email address',
-            sendAgainLink: '/send-again'
+            sendAgainLink: '/ext/users/register/resend-email'
           })
         })
 
@@ -216,7 +216,7 @@ describe('User register controller', () => {
         beforeEach(() => {
           vi.spyOn(ViewCheckEmailService, 'default').mockReturnValue({
             pageTitle: 'Confirm your email address',
-            sendAgainLink: '/send-again'
+            sendAgainLink: '/ext/users/register/resend-email'
           })
         })
 
@@ -299,18 +299,12 @@ describe('User register controller', () => {
     })
   })
 
-  describe('/users/register/{sessionId}/email', () => {
-    let sessionId
-
-    beforeEach(() => {
-      sessionId = generateUUID()
-    })
-
+  describe('/users/register/email', () => {
     describe('GET', () => {
       beforeEach(() => {
         options = {
           method: 'GET',
-          url: `/users/register/${sessionId}/email`
+          url: `/users/register/email`
         }
 
         vi.spyOn(ViewEmailService, 'default').mockResolvedValue({
@@ -328,7 +322,7 @@ describe('User register controller', () => {
 
     describe('POST', () => {
       beforeEach(() => {
-        options = postRequestOptions(`/users/register/${sessionId}/email`, {}, null)
+        options = postRequestOptions(`/users/register/email`, {}, null)
       })
 
       describe('when a request is valid', () => {

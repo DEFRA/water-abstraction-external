@@ -2,26 +2,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
-import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
 import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
-
-// Things we need to stub
-import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 // Thing under test
 import ViewEmailService from '../../../../src/services/users/register/view-email.service.js'
 
 describe('Users - Register - View Email service', () => {
-  let session
   let yarStub
 
   beforeEach(() => {
-    session = SessionModelStub({})
-
     yarStub = YarStub()
     yarStub.flash.mockReturnValue([])
-
-    vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
   })
 
   afterEach(() => {
@@ -30,7 +21,7 @@ describe('Users - Register - View Email service', () => {
 
   describe('when called', () => {
     it('returns page data for the view', async () => {
-      const result = await ViewEmailService(session.id, yarStub)
+      const result = await ViewEmailService(yarStub)
 
       expect(result).toEqual({
         backLink: {
@@ -56,7 +47,7 @@ describe('Users - Register - View Email service', () => {
       })
 
       it('returns the notification', async () => {
-        const result = await ViewEmailService(session.id, yarStub)
+        const result = await ViewEmailService(yarStub)
 
         expect(yarStub.flash).toHaveBeenCalledWith('notification')
         expect(result.notification).toEqual(notification)

@@ -14,6 +14,7 @@ export default function registerPresenter() {
       href: '/welcome',
       text: 'Back'
     },
+    link: '/ext/users/register/email',
     pageTitle: 'Create an account to manage your water abstraction licence online'
   }
 }

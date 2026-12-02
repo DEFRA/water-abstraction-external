@@ -1,22 +1,15 @@
 // Test framework
 import { beforeEach, describe, expect, it } from 'vitest'
 
-// Test helpers
-import { generateUUID } from 'water-abstraction-engine/test/generators.js'
-
 // Thing under test
 import EmailPresenter from '../../../../src/presenters/users/register/email.presenter.js'
 
 describe('Users - Register - Email presenter', () => {
-  let session
-
-  beforeEach(() => {
-    session = { id: generateUUID() }
-  })
+  let email
 
   describe('when called', () => {
     it('returns page data for the view', () => {
-      const result = EmailPresenter(session)
+      const result = EmailPresenter()
 
       expect(result).toEqual({
         backLink: {
@@ -32,11 +25,11 @@ describe('Users - Register - Email presenter', () => {
   describe('the "email" property', () => {
     describe('when an email address has been saved', () => {
       beforeEach(() => {
-        session.email = 'Licences@BigFarm.co.uk'
+        email = 'Licences@BigFarm.co.uk'
       })
 
       it('returns the email address in lowercase', () => {
-        const result = EmailPresenter(session)
+        const result = EmailPresenter(email)
 
         expect(result.email).toEqual('licences@bigfarm.co.uk')
       })

@@ -51,8 +51,6 @@ function _expired(resetGuidCreatedAt) {
 }
 
 async function _linkExpired(yar) {
-  const session = await CreateSessionDal()
-
   flashNotification(
     yar,
     'Link expired',
@@ -60,6 +58,6 @@ async function _linkExpired(yar) {
   )
 
   return {
-    redirectUrl: `/ext/users/register/${session.id}/email`
+    redirectUrl: `/ext/users/register/email`
   }
 }
