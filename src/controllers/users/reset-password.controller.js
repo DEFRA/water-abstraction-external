@@ -1,0 +1,26 @@
+/**
+ * Controller for /users/reset-password endpoints
+ *
+ * @module ResetPasswordController
+ */
+
+import SubmitResetPasswordService from '../../services/users/reset-password/submit-reset-password.service.js'
+import ViewResetPasswordService from '../../services/users/reset-password/view-reset-password.service.js'
+
+export async function submitResetPassword(request, h) {
+  const { payload } = request
+
+  const pageData = SubmitResetPasswordService(payload)
+
+  if (pageData.error) {
+    return h.view('users/reset-password/view.njk', pageData)
+  }
+
+  return h.redirect(pageData.redirectUrl)
+}
+
+export async function viewResetPassword(_request, h) {
+  const pageData = ViewResetPasswordService()
+
+  return h.view('users/reset-password/view.njk', pageData)
+}
