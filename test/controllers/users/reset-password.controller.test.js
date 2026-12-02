@@ -15,7 +15,7 @@ import { init } from '../../../src/server.js'
 
 const { HTTP_STATUS_FOUND, HTTP_STATUS_OK } = http2.constants
 
-describe('User reset password controller', () => {
+describe('Users - Reset password controller', () => {
   let options
   let server
 
