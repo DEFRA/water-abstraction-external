@@ -1,0 +1,26 @@
+{% extends 'layout.njk' %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block pageContent %}
+  <form novalidate method="post">
+    <input type="hidden" name="wrlsCrumb" value="{{ wrlsCrumb }}"/>
+
+    {{ govukInput({
+      label: { text: "Email address" },
+      hint: { text: "Tell us the email address you used to register with this service and we will send you a reset link." },
+      id: "email",
+      name: "email",
+      type: "email",
+      autocomplete: "email",
+      spellcheck: false,
+      value: email,
+      attributes: { maxlength: 254 },
+      classes: "govuk-!-width-one-half",
+      errorMessage: error.email if error.email
+    }) }}
+
+    {{ govukButton({ text: "Continue", isStartButton: true, preventDoubleClick: true }) }}
+  </form>
+{% endblock %}
