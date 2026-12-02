@@ -8,6 +8,7 @@ import { postRequestOptions } from 'water-abstraction-engine/test/general.js'
 
 // Things we need to stub
 import * as SubmitResetPasswordService from '../../../src/services/users/reset-password/submit-reset-password.service.js'
+import * as ViewCheckEmailService from '../../../src/services/users/reset-password/view-check-email.service.js'
 import * as ViewResetPasswordService from '../../../src/services/users/reset-password/view-reset-password.service.js'
 
 // For running our service
@@ -102,6 +103,30 @@ describe('Users - Reset password controller', () => {
             'Enter an email address in the right format, for example, name@example.com'
           )
         })
+      })
+    })
+  })
+
+  describe('/users/reset-password/check-email', () => {
+    describe('GET', () => {
+      beforeEach(() => {
+        options = {
+          method: 'GET',
+          url: '/users/reset-password/check-email'
+        }
+
+        vi.spyOn(ViewCheckEmailService, 'default').mockReturnValue({
+          pageTitle: 'Check your email',
+          resetPasswordLink: '/ext/users/reset-password'
+        })
+      })
+
+      it('returns the page successfully', async () => {
+        const response = await server.inject(options)
+
+        expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+        expect(response.payload).toContain('Check your email')
+        expect(response.payload).toContain('Has the email not arrived?')
       })
     })
   })
