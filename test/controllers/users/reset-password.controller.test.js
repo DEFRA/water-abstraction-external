@@ -8,6 +8,7 @@ import { postRequestOptions } from 'water-abstraction-engine/test/general.js'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
+import * as InitiateChangePasswordSessionService from '../../../src/services/users/reset-password/initiate-change-password-session.service.js'
 import * as SubmitChangePasswordService from '../../../src/services/users/reset-password/submit-change-password.service.js'
 import * as SubmitEmailService from '../../../src/services/users/reset-password/submit-email.service.js'
 import * as ViewChangePasswordService from '../../../src/services/users/reset-password/view-change-password.service.js'
@@ -134,62 +135,71 @@ describe('Users - Reset password controller', () => {
     })
   })
 
-  describe('/users/reset-password/change-password/{resetGuid}', () => {
-    let resetGuid
+  describe('/users/reset-password/setup/change-password/{resetGuid}', () => {
+    describe('GET', () => {
+      let resetGuid
+      let sessionId
+
+      beforeEach(() => {
+        resetGuid = generateUUID()
+        sessionId = generateUUID()
+
+        options = {
+          method: 'GET',
+          url: `/users/reset-password/setup/change-password/${resetGuid}`
+        }
+
+        vi.spyOn(InitiateChangePasswordSessionService, 'default').mockResolvedValue({
+          redirectUrl: `/ext/users/reset-password/${sessionId}/change-password`
+        })
+      })
+
+      it('redirects to the URL returned by the service', async () => {
+        const response = await server.inject(options)
+
+        expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
+        expect(response.headers.location).toEqual(`/ext/users/reset-password/${sessionId}/change-password`)
+      })
+    })
+  })
+
+  describe('/users/reset-password/{sessionId}/change-password', () => {
+    let sessionId
 
     beforeEach(() => {
-      resetGuid = generateUUID()
+      sessionId = generateUUID()
     })
 
     describe('GET', () => {
       beforeEach(() => {
         options = {
           method: 'GET',
-          url: `/users/reset-password/change-password/${resetGuid}`
+          url: `/users/reset-password/${sessionId}/change-password`
         }
-      })
 
-      describe('when the link is valid', () => {
-        beforeEach(() => {
-          vi.spyOn(ViewChangePasswordService, 'default').mockResolvedValue({
-            confirmPassword: null,
-            pageTitle: 'Change your password',
-            password: null
-          })
-        })
-
-        it('returns the page successfully', async () => {
-          const response = await server.inject(options)
-
-          expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-          expect(response.payload).toContain('Change your password')
+        vi.spyOn(ViewChangePasswordService, 'default').mockResolvedValue({
+          pageTitle: 'Change your password'
         })
       })
 
-      describe('when the link has expired', () => {
-        beforeEach(() => {
-          vi.spyOn(ViewChangePasswordService, 'default').mockResolvedValue({
-            redirectUrl: '/ext/users/reset-password/email'
-          })
-        })
+      it('returns the page successfully', async () => {
+        const response = await server.inject(options)
 
-        it('redirects to the reset password email page', async () => {
-          const response = await server.inject(options)
-
-          expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-          expect(response.headers.location).toEqual('/ext/users/reset-password/email')
-        })
+        expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+        expect(response.payload).toContain('Change your password')
       })
     })
 
     describe('POST', () => {
       beforeEach(() => {
-        options = postRequestOptions(`/users/reset-password/change-password/${resetGuid}`, {}, null)
+        options = postRequestOptions(`/users/reset-password/${sessionId}/change-password`, {}, null)
       })
 
       describe('when a request is valid', () => {
         beforeEach(() => {
-          vi.spyOn(SubmitChangePasswordService, 'default').mockResolvedValue({ redirectUrl: '/signin' })
+          vi.spyOn(SubmitChangePasswordService, 'default').mockResolvedValue({
+            redirectUrl: '/signin'
+          })
         })
 
         it('redirects to the sign in page', async () => {
@@ -202,11 +212,9 @@ describe('Users - Reset password controller', () => {
 
       describe('when a request is invalid', () => {
         beforeEach(() => {
-          vi.spyOn(SubmitChangePasswordService, 'default').mockReturnValue({
-            backLink: { href: '', text: 'Back' },
+          vi.spyOn(SubmitChangePasswordService, 'default').mockResolvedValue({
             error: {
-              errorList: [{ href: '#placeholder', text: '"placeholder" is required' }],
-              placeholder: { text: '"placeholder" is required' }
+              errorList: [{ href: '#confirmPassword', text: 'Passwords must match' }]
             },
             pageTitle: 'Change your password'
           })
@@ -216,8 +224,8 @@ describe('Users - Reset password controller', () => {
           const response = await server.inject(options)
 
           expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-          expect(response.payload).toContain('Change your password')
-          expect(response.payload).toContain('&quot;placeholder&quot; is required')
+          expect(response.payload).toContain('There is a problem')
+          expect(response.payload).toContain('Passwords must match')
         })
       })
     })

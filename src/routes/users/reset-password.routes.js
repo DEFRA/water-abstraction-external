@@ -5,6 +5,7 @@
  */
 
 import {
+  setupChangePassword,
   submitChangePassword,
   submitEmail,
   viewChangePassword,
@@ -41,9 +42,17 @@ export default [
     method: 'GET',
     options: {
       auth: false,
+      handler: setupChangePassword
+    },
+    path: '/users/reset-password/setup/change-password/{resetGuid}'
+  },
+  {
+    method: 'GET',
+    options: {
+      auth: false,
       handler: viewChangePassword
     },
-    path: '/users/reset-password/change-password/{resetGuid}'
+    path: '/users/reset-password/{sessionId}/change-password'
   },
   {
     method: 'POST',
@@ -51,6 +60,6 @@ export default [
       auth: false,
       handler: submitChangePassword
     },
-    path: '/users/reset-password/change-password/{resetGuid}'
+    path: '/users/reset-password/{sessionId}/change-password'
   }
 ]

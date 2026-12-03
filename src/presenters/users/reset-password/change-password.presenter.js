@@ -1,17 +1,18 @@
 /**
- * Formats data for the '/users/reset-password/change-password/{resetGuid}' page
+ * Formats data for the '/users/reset-password/{sessionId}/change-password' page
  * @module ChangePasswordPresenter
  */
 
 /**
- * Formats data for the '/users/reset-password/change-password/{resetGuid}' page
+ * Formats data for the '/users/reset-password/{sessionId}/change-password' page
  *
- * @param {string} [confirmPassword] - The submitted confirm password, if any
- * @param {string} [password] - The submitted password, if any
+ * @param {object} session - The session instance
  *
  * @returns {object} The data formatted for the view template
  */
-export default function changePasswordPresenter(confirmPassword, password) {
+export default function changePasswordPresenter(session) {
+  const { confirmPassword, password } = session
+
   return {
     confirmPassword: confirmPassword ?? null,
     pageTitle: 'Change your password',
