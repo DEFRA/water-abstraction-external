@@ -4,13 +4,11 @@
 {% from "govuk/components/input/macro.njk" import govukInput %}
 
 {% block pageContent %}
-  <p class="govuk-body">Enter your email address again.</p>
-
   <form novalidate method="post">
     <input type="hidden" name="wrlsCrumb" value="{{ wrlsCrumb }}"/>
 
     {{ govukInput({
-      label: { text: "Email address" },
+      label: { text: "Make sure you enter the correct email address" },
       id: "email",
       name: "email",
       type: "email",

@@ -11,7 +11,7 @@ describe('Users - Register - Resend Email Presenter', () => {
 
       expect(result).toEqual({
         email: null,
-        pageTitle: 'Ask for another email'
+        pageTitle: 'Your email address'
       })
     })
   })

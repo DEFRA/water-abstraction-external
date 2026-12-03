@@ -15,6 +15,6 @@ import { formatEmail } from 'water-abstraction-engine/presenters/base.presenter.
 export default function resendEmailPresenter(email) {
   return {
     email: formatEmail(email),
-    pageTitle: 'Ask for another email'
+    pageTitle: 'Your email address'
   }
 }
