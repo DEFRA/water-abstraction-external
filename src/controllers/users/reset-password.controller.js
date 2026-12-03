@@ -16,13 +16,13 @@ export async function submitChangePassword(request, h) {
     params: { resetGuid }
   } = request
 
-  const pageData = SubmitChangePasswordService(resetGuid, payload)
+  const pageData = await SubmitChangePasswordService(resetGuid, payload)
 
   if (pageData.error) {
     return h.view('users/reset-password/change-password.njk', pageData)
   }
 
-  return h.redirect('')
+  return h.redirect(pageData.redirectUrl)
 }
 
 export async function submitEmail(request, h) {

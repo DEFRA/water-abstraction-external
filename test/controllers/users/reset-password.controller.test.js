@@ -169,14 +169,14 @@ describe('Users - Reset password controller', () => {
 
       describe('when a request is valid', () => {
         beforeEach(() => {
-          vi.spyOn(SubmitChangePasswordService, 'default').mockReturnValue({})
+          vi.spyOn(SubmitChangePasswordService, 'default').mockResolvedValue({ redirectUrl: '/signin' })
         })
 
-        it('redirects to the next page', async () => {
+        it('redirects to the sign in page', async () => {
           const response = await server.inject(options)
 
           expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-          expect(response.headers.location).toEqual('')
+          expect(response.headers.location).toEqual('/signin')
         })
       })
 

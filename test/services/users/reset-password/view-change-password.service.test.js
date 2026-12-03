@@ -19,11 +19,9 @@ describe('Users - Reset Password - Change Password Service', () => {
       const result = ViewChangePasswordService(resetGuid)
 
       expect(result).toEqual({
-        backLink: {
-          href: '',
-          text: 'Back'
-        },
-        pageTitle: ''
+        confirmPassword: null,
+        pageTitle: 'Change your password',
+        password: null
       })
     })
   })
