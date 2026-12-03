@@ -11,7 +11,7 @@ import ViewResetPasswordService from '../../services/users/reset-password/view-r
 export async function submitResetPassword(request, h) {
   const { payload } = request
 
-  const pageData = SubmitResetPasswordService(payload)
+  const pageData = await SubmitResetPasswordService(payload)
 
   if (pageData.error) {
     return h.view('users/reset-password/view.njk', pageData)

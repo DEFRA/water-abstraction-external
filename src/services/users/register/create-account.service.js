@@ -8,7 +8,7 @@ import CreateUserDal from '../../../dal/users/create-user.dal.js'
 import ExistingUserNotificationPresenter from '../../../presenters/users/register/existing-user-notification.presenter.js'
 import FetchUserByEmailDal from '../../../dal/users/fetch-user-by-email.dal.js'
 import NewUserNotificationPresenter from '../../../presenters/users/register/new-user-notification.presenter.js'
-import SendResetPasswordEmailService from './send-reset-password-email.service.js'
+import SendExistingUserEmailService from './send-existing-user-email.service.js'
 import SendVerificationEmailService from './send-verification-email.service.js'
 import UpdateResetGuidDal from '../../../dal/users/update-reset-guid.dal.js'
 
@@ -50,7 +50,7 @@ async function _existingUser(existingUser, email) {
 
     const notification = await CreateNotificationDal(notificationData)
 
-    SendResetPasswordEmailService(notification)
+    SendExistingUserEmailService(notification)
   } else {
     const notificationData = NewUserNotificationPresenter(email, resetGuid)
 
