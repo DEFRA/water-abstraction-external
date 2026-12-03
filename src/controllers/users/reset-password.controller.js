@@ -13,10 +13,11 @@ import ViewEmailService from '../../services/users/reset-password/view-email.ser
 export async function submitChangePassword(request, h) {
   const {
     payload,
-    params: { resetGuid }
+    params: { resetGuid },
+    yar
   } = request
 
-  const pageData = await SubmitChangePasswordService(resetGuid, payload)
+  const pageData = await SubmitChangePasswordService(resetGuid, payload, yar)
 
   if (pageData.error) {
     return h.view('users/reset-password/change-password.njk', pageData)
@@ -39,10 +40,15 @@ export async function submitEmail(request, h) {
 
 export async function viewChangePassword(request, h) {
   const {
-    params: { resetGuid }
+    params: { resetGuid },
+    yar
   } = request
 
-  const pageData = ViewChangePasswordService(resetGuid)
+  const pageData = await ViewChangePasswordService(resetGuid, yar)
+
+  if (pageData.redirectUrl) {
+    return h.redirect(pageData.redirectUrl)
+  }
 
   return h.view('users/reset-password/change-password.njk', pageData)
 }
@@ -53,8 +59,10 @@ export async function viewCheckEmail(_request, h) {
   return h.view('users/reset-password/check-email.njk', pageData)
 }
 
-export async function viewEmail(_request, h) {
-  const pageData = ViewEmailService()
+export async function viewEmail(request, h) {
+  const { yar } = request
+
+  const pageData = ViewEmailService(yar)
 
   return h.view('users/reset-password/email.njk', pageData)
 }
