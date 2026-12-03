@@ -1,54 +1,79 @@
 // Test framework
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
+// Things we need to stub
+import * as UpdatePasswordByResetDal from '../../../../src/dal/users/update-password-by-reset.dal.js'
+
 // Thing under test
 import SubmitChangePasswordService from '../../../../src/services/users/reset-password/submit-change-password.service.js'
 
-describe('Users - Reset Password - Change Password Service', () => {
+describe('Users - Reset Password - Submit Change Password service', () => {
   let payload
   let resetGuid
+  let updatePasswordByResetStub
 
   beforeEach(() => {
     resetGuid = generateUUID()
-    payload = { placeholder: 'change me' }
+
+    updatePasswordByResetStub = vi.spyOn(UpdatePasswordByResetDal, 'default').mockResolvedValue()
   })
 
-  describe('when called', () => {
-    it('continues the journey', () => {
-      const result = SubmitChangePasswordService(resetGuid, payload)
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
 
-      expect(result).toEqual({})
+  describe('when called with a valid payload', () => {
+    beforeEach(() => {
+      payload = { confirmPassword: 'Password1!', password: 'Password1!' }
+    })
+
+    it('saves the password for the user with the reset GUID', async () => {
+      await SubmitChangePasswordService(resetGuid, payload)
+
+      expect(updatePasswordByResetStub).toHaveBeenCalledWith(resetGuid, 'Password1!')
+    })
+
+    it('redirects to the sign in page', async () => {
+      const result = await SubmitChangePasswordService(resetGuid, payload)
+
+      expect(result).toEqual({
+        redirectUrl: '/signin'
+      })
     })
   })
 
   describe('when validation fails', () => {
     beforeEach(() => {
-      payload = {}
+      payload = { confirmPassword: 'Password2!', password: 'Password1!' }
     })
 
-    it('returns page data for the view, with errors', () => {
-      const result = SubmitChangePasswordService(resetGuid, payload)
+    it('does not save the password', async () => {
+      await SubmitChangePasswordService(resetGuid, payload)
+
+      expect(updatePasswordByResetStub).not.toHaveBeenCalled()
+    })
+
+    it('returns page data for the view, with errors', async () => {
+      const result = await SubmitChangePasswordService(resetGuid, payload)
 
       expect(result).toEqual({
-        backLink: {
-          href: '',
-          text: 'Back'
-        },
+        confirmPassword: 'Password2!',
         error: {
+          confirmPassword: {
+            text: 'Passwords must match'
+          },
           errorList: [
             {
-              href: '#placeholder',
-              text: '"placeholder" is required'
+              href: '#confirmPassword',
+              text: 'Passwords must match'
             }
-          ],
-          placeholder: {
-            text: '"placeholder" is required'
-          }
+          ]
         },
-        pageTitle: ''
+        pageTitle: 'Change your password',
+        password: 'Password1!'
       })
     })
   })

@@ -115,7 +115,7 @@ describe('Users - Register - Create Account service', () => {
         messageType: 'email',
         personalisation: {
           link: `${domains.external}/signin`,
-          resetLink: `${domains.external}/reset_password_change_password?resetGuid=${resetGuid}`
+          resetLink: `${domains.external}/ext/users/reset-password/change-password/${resetGuid}`
         },
         recipient: email
       })
