@@ -8,7 +8,7 @@ import { formatValidationResult } from 'water-abstraction-engine/presenters/base
 
 import ChangePasswordPresenter from '../../../presenters/users/reset-password/change-password.presenter.js'
 import CreatePasswordValidator from '../../../validators/users/register/create-password.validator.js'
-import UpdatePasswordByResetDal from '../../../dal/users/update-password-by-reset.dal.js'
+import UpdatePasswordDal from '../../../dal/users/update-password.dal.js'
 
 /**
  * Orchestrates validating the data for the '/users/reset-password/change-password/{resetGuid}' page
@@ -25,7 +25,7 @@ export default async function submitChangePasswordService(resetGuid, payload) {
   const validationResult = _validate(payload)
 
   if (!validationResult) {
-    await UpdatePasswordByResetDal(resetGuid, payload.password)
+    await UpdatePasswordDal(resetGuid, payload.password)
 
     return {
       redirectUrl: '/signin'

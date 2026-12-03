@@ -1,5 +1,5 @@
 /**
- * Validates data submitted for the '/users/register/{sessionId}/create-password' page
+ * Validates data submitted for the '/users/register/create-password/{resetGuid}' page
  *
  * @module CreatePasswordValidator
  */
@@ -13,7 +13,7 @@ const SYMBOL_REGEX = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/
 const UPPERCASE_REGEX = /[A-Z]/
 
 /**
- * Validates data submitted for the '/users/register/{sessionId}/create-password' page
+ * Validates data submitted for the '/users/register/create-password/{resetGuid}' page
  *
  * The rules match the legacy create password page. The password must be at least 8 characters long, and contain an
  * uppercase character and a symbol. The confirmed password must match it.

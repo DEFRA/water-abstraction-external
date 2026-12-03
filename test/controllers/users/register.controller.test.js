@@ -8,7 +8,7 @@ import { postRequestOptions } from 'water-abstraction-engine/test/general.js'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
-import * as InitiateCreatePasswordSessionService from '../../../src/services/users/register/initiate-create-password-session.service.js'
+import * as SetupCreatePasswordService from '../../../src/services/users/register/setup-create-password.service.js'
 import * as SubmitCreatePasswordService from '../../../src/services/users/register/submit-create-password.service.js'
 import * as SubmitEmailService from '../../../src/services/users/register/submit-email.service.js'
 import * as SubmitResendEmailService from '../../../src/services/users/register/submit-resend-email.service.js'
@@ -160,19 +160,17 @@ describe('User register controller', () => {
   describe('/users/register/setup/create-password/{resetGuid}', () => {
     describe('GET', () => {
       let resetGuid
-      let sessionId
 
       beforeEach(() => {
         resetGuid = generateUUID()
-        sessionId = generateUUID()
 
         options = {
           method: 'GET',
           url: `/users/register/setup/create-password/${resetGuid}`
         }
 
-        vi.spyOn(InitiateCreatePasswordSessionService, 'default').mockResolvedValue({
-          redirectUrl: `/ext/users/register/${sessionId}/create-password`
+        vi.spyOn(SetupCreatePasswordService, 'default').mockResolvedValue({
+          redirectUrl: `/ext/users/register/create-password/${resetGuid}`
         })
       })
 
@@ -180,7 +178,7 @@ describe('User register controller', () => {
         const response = await server.inject(options)
 
         expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-        expect(response.headers.location).toEqual(`/ext/users/register/${sessionId}/create-password`)
+        expect(response.headers.location).toEqual(`/ext/users/register/create-password/${resetGuid}`)
       })
     })
   })
@@ -231,21 +229,21 @@ describe('User register controller', () => {
     })
   })
 
-  describe('/users/register/{sessionId}/create-password', () => {
-    let sessionId
+  describe('/users/register/create-password/{resetGuid}', () => {
+    let resetGuid
 
     beforeEach(() => {
-      sessionId = generateUUID()
+      resetGuid = generateUUID()
     })
 
     describe('GET', () => {
       beforeEach(() => {
         options = {
           method: 'GET',
-          url: `/users/register/${sessionId}/create-password`
+          url: `/users/register/create-password/${resetGuid}`
         }
 
-        vi.spyOn(ViewCreatePasswordService, 'default').mockResolvedValue({
+        vi.spyOn(ViewCreatePasswordService, 'default').mockReturnValue({
           pageTitle: 'Create a password'
         })
       })
@@ -260,7 +258,7 @@ describe('User register controller', () => {
 
     describe('POST', () => {
       beforeEach(() => {
-        options = postRequestOptions(`/users/register/${sessionId}/create-password`, {}, null)
+        options = postRequestOptions(`/users/register/create-password/${resetGuid}`, {}, null)
       })
 
       describe('when a request is valid', () => {

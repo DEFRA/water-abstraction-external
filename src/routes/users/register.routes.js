@@ -64,7 +64,7 @@ export default [
       auth: false,
       handler: viewCreatePassword
     },
-    path: '/users/register/{sessionId}/create-password'
+    path: '/users/register/create-password/{resetGuid}'
   },
   {
     method: 'POST',
@@ -72,7 +72,7 @@ export default [
       auth: false,
       handler: submitCreatePassword
     },
-    path: '/users/register/{sessionId}/create-password'
+    path: '/users/register/create-password/{resetGuid}'
   },
   {
     method: 'GET',

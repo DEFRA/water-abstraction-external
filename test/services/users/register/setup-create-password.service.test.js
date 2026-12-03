@@ -6,26 +6,21 @@ import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
-import * as CreateSessionDal from 'water-abstraction-engine/dal/create-session.dal.js'
 import * as FetchUserByResetGuidDal from '../../../../src/dal/users/fetch-user-by-reset-guid.dal.js'
 
 // Thing under test
-import InitiateCreatePasswordSessionService from '../../../../src/services/users/register/initiate-create-password-session.service.js'
+import SetupCreatePasswordService from '../../../../src/services/users/register/setup-create-password.service.js'
 
-describe('Users - Register - Initiate Create Password Session service', () => {
+describe('Users - Register - Setup Create Password service', () => {
   let resetGuid
-  let sessionId
   let yarStub
 
   beforeEach(() => {
     resetGuid = generateUUID()
-    sessionId = generateUUID()
 
     yarStub = YarStub()
 
     vi.useFakeTimers({ now: new Date('2026-11-27T10:00:00.000Z'), toFake: ['Date'] })
-
-    vi.spyOn(CreateSessionDal, 'default').mockResolvedValue({ id: sessionId })
   })
 
   afterEach(() => {
@@ -47,22 +42,16 @@ describe('Users - Register - Initiate Create Password Session service', () => {
         vi.spyOn(FetchUserByResetGuidDal, 'default').mockResolvedValue(user)
       })
 
-      it('creates a session containing the user', async () => {
-        await InitiateCreatePasswordSessionService(resetGuid, yarStub)
-
-        expect(CreateSessionDal.default).toHaveBeenCalledWith({ user })
-      })
-
       it('does not set a notification', async () => {
-        await InitiateCreatePasswordSessionService(resetGuid, yarStub)
+        await SetupCreatePasswordService(resetGuid, yarStub)
 
         expect(yarStub.flash).not.toHaveBeenCalled()
       })
 
       it('returns the redirect URL for the create password page', async () => {
-        const result = await InitiateCreatePasswordSessionService(resetGuid, yarStub)
+        const result = await SetupCreatePasswordService(resetGuid, yarStub)
 
-        expect(result).toEqual({ redirectUrl: `/ext/users/register/${sessionId}/create-password` })
+        expect(result).toEqual({ redirectUrl: `/ext/users/register/create-password/${resetGuid}` })
       })
     })
 
@@ -78,7 +67,7 @@ describe('Users - Register - Initiate Create Password Session service', () => {
       })
 
       it('sets the link expired notification', async () => {
-        await InitiateCreatePasswordSessionService(resetGuid, yarStub)
+        await SetupCreatePasswordService(resetGuid, yarStub)
 
         const [flashType, notification] = yarStub.flash.mock.calls[0]
 
@@ -90,7 +79,7 @@ describe('Users - Register - Initiate Create Password Session service', () => {
       })
 
       it('returns the redirect URL for the enter email page', async () => {
-        const result = await InitiateCreatePasswordSessionService(resetGuid, yarStub)
+        const result = await SetupCreatePasswordService(resetGuid, yarStub)
 
         expect(result).toEqual({ redirectUrl: `/ext/users/register/email` })
       })
@@ -104,7 +93,7 @@ describe('Users - Register - Initiate Create Password Session service', () => {
       })
 
       it('sets the link expired notification', async () => {
-        await InitiateCreatePasswordSessionService(resetGuid, yarStub)
+        await SetupCreatePasswordService(resetGuid, yarStub)
 
         const [flashType, notification] = yarStub.flash.mock.calls[0]
 
@@ -116,7 +105,7 @@ describe('Users - Register - Initiate Create Password Session service', () => {
       })
 
       it('returns the redirect URL for the enter email page', async () => {
-        const result = await InitiateCreatePasswordSessionService(resetGuid, yarStub)
+        const result = await SetupCreatePasswordService(resetGuid, yarStub)
 
         expect(result).toEqual({ redirectUrl: `/ext/users/register/email` })
       })
@@ -129,7 +118,7 @@ describe('Users - Register - Initiate Create Password Session service', () => {
     })
 
     it('sets the link expired notification', async () => {
-      await InitiateCreatePasswordSessionService(resetGuid, yarStub)
+      await SetupCreatePasswordService(resetGuid, yarStub)
 
       const [flashType, notification] = yarStub.flash.mock.calls[0]
 
@@ -141,7 +130,7 @@ describe('Users - Register - Initiate Create Password Session service', () => {
     })
 
     it('returns the redirect URL for the enter email page', async () => {
-      const result = await InitiateCreatePasswordSessionService(resetGuid, yarStub)
+      const result = await SetupCreatePasswordService(resetGuid, yarStub)
 
       expect(result).toEqual({ redirectUrl: `/ext/users/register/email` })
     })

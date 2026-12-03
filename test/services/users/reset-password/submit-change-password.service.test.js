@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
-import * as UpdatePasswordByResetDal from '../../../../src/dal/users/update-password-by-reset.dal.js'
+import * as UpdatePasswordDal from '../../../../src/dal/users/update-password.dal.js'
 
 // Thing under test
 import SubmitChangePasswordService from '../../../../src/services/users/reset-password/submit-change-password.service.js'
@@ -13,12 +13,12 @@ import SubmitChangePasswordService from '../../../../src/services/users/reset-pa
 describe('Users - Reset Password - Submit Change Password service', () => {
   let payload
   let resetGuid
-  let updatePasswordByResetStub
+  let updatePasswordStub
 
   beforeEach(() => {
     resetGuid = generateUUID()
 
-    updatePasswordByResetStub = vi.spyOn(UpdatePasswordByResetDal, 'default').mockResolvedValue()
+    updatePasswordStub = vi.spyOn(UpdatePasswordDal, 'default').mockResolvedValue()
   })
 
   afterEach(() => {
@@ -33,7 +33,7 @@ describe('Users - Reset Password - Submit Change Password service', () => {
     it('saves the password for the user with the reset GUID', async () => {
       await SubmitChangePasswordService(resetGuid, payload)
 
-      expect(updatePasswordByResetStub).toHaveBeenCalledWith(resetGuid, 'Password1!')
+      expect(updatePasswordStub).toHaveBeenCalledWith(resetGuid, 'Password1!')
     })
 
     it('redirects to the sign in page', async () => {
@@ -53,7 +53,7 @@ describe('Users - Reset Password - Submit Change Password service', () => {
     it('does not save the password', async () => {
       await SubmitChangePasswordService(resetGuid, payload)
 
-      expect(updatePasswordByResetStub).not.toHaveBeenCalled()
+      expect(updatePasswordStub).not.toHaveBeenCalled()
     })
 
     it('returns page data for the view, with errors', async () => {
