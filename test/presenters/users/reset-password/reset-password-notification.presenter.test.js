@@ -27,7 +27,7 @@ describe('Users - Reset Password - Reset Password Notification presenter', () =>
         messageRef: 'password_reset_email',
         messageType: 'email',
         personalisation: {
-          reset_url: `${domains.external}/ext/users/reset-password/create-password/setup/${resetGuid}`
+          reset_url: `${domains.external}/ext/users/reset-password/change-password/setup/${resetGuid}`
         },
         recipient: email
       })

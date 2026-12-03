@@ -44,7 +44,7 @@ export default [
       auth: false,
       handler: setupChangePassword
     },
-    path: '/users/reset-password/create-password/setup/{resetGuid}'
+    path: '/users/reset-password/change-password/setup/{resetGuid}'
   },
   {
     method: 'GET',

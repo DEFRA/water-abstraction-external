@@ -24,7 +24,7 @@ export default function existingUserNotificationPresenter(email, resetGuid) {
     messageType: 'email',
     personalisation: {
       link: `${external}/signin`,
-      resetLink: `${external}/ext/users/reset-password/create-password/setup/${resetGuid}`
+      resetLink: `${external}/ext/users/reset-password/change-password/setup/${resetGuid}`
     },
     recipient: email
   }

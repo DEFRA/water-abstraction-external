@@ -135,7 +135,7 @@ describe('Users - Reset password controller', () => {
     })
   })
 
-  describe('/users/reset-password/create-password/setup/{resetGuid}', () => {
+  describe('/users/reset-password/change-password/setup/{resetGuid}', () => {
     describe('GET', () => {
       let resetGuid
 
@@ -144,7 +144,7 @@ describe('Users - Reset password controller', () => {
 
         options = {
           method: 'GET',
-          url: `/users/reset-password/create-password/setup/${resetGuid}`
+          url: `/users/reset-password/change-password/setup/${resetGuid}`
         }
 
         vi.spyOn(SetupChangePasswordService, 'default').mockResolvedValue({
