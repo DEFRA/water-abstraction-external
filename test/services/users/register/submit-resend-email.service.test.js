@@ -64,7 +64,7 @@ describe('Users - Register - Submit Resend Email service', () => {
             }
           ]
         },
-        pageTitle: 'Ask for another email'
+        pageTitle: 'Your email address'
       })
     })
   })
