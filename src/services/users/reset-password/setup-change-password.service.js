@@ -1,9 +1,8 @@
 /**
- * Initiates the session record used for a user changing their password
- * @module InitiateChangePasswordSessionService
+ * Checks the reset password link and redirects the user to the change password page
+ * @module SetupChangePasswordService
  */
 
-import CreateSessionDal from 'water-abstraction-engine/dal/create-session.dal.js'
 import { flashNotification } from 'water-abstraction-engine/lib/general.lib.js'
 
 import FetchUserByResetGuidDal from '../../../dal/users/fetch-user-by-reset-guid.dal.js'
@@ -11,10 +10,10 @@ import FetchUserByResetGuidDal from '../../../dal/users/fetch-user-by-reset-guid
 const LINK_EXPIRY_IN_HOURS = 48
 
 /**
- * Initiates the session record used for a user changing their password
+ * Checks the reset password link and redirects the user to the change password page
  *
- * The user arrives from the link in their reset password email. If the reset GUID in the link matches a user, we save
- * them to a new session and send them to the change password page.
+ * The user arrives from the link in their reset password email. If the reset GUID in the link matches a user, we send
+ * them to the change password page.
  *
  * If the link has been used, replaced by a newer email, or is more than 48 hours old, we send the user to the reset
  * password email page to request a new link. The 48 hour expiry is new: the legacy service does not expire the link.
@@ -24,17 +23,15 @@ const LINK_EXPIRY_IN_HOURS = 48
  *
  * @returns {Promise<object>} The redirect URL
  */
-export default async function initiateChangePasswordSessionService(resetGuid, yar) {
+export default async function setupChangePasswordService(resetGuid, yar) {
   const user = await FetchUserByResetGuidDal(resetGuid)
 
   if (!user || _expired(user.resetGuidCreatedAt)) {
     return _linkExpired(yar)
   }
 
-  const session = await CreateSessionDal({ user })
-
   return {
-    redirectUrl: `/ext/users/reset-password/${session.id}/change-password`
+    redirectUrl: `/ext/users/reset-password/change-password/${resetGuid}`
   }
 }
 

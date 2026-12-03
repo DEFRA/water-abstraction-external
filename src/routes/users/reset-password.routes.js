@@ -44,7 +44,7 @@ export default [
       auth: false,
       handler: setupChangePassword
     },
-    path: '/users/reset-password/setup/change-password/{resetGuid}'
+    path: '/users/reset-password/create-password/setup/{resetGuid}'
   },
   {
     method: 'GET',
@@ -52,7 +52,7 @@ export default [
       auth: false,
       handler: viewChangePassword
     },
-    path: '/users/reset-password/{sessionId}/change-password'
+    path: '/users/reset-password/change-password/{resetGuid}'
   },
   {
     method: 'POST',
@@ -60,6 +60,6 @@ export default [
       auth: false,
       handler: submitChangePassword
     },
-    path: '/users/reset-password/{sessionId}/change-password'
+    path: '/users/reset-password/change-password/{resetGuid}'
   }
 ]

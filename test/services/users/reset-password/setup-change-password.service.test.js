@@ -6,26 +6,21 @@ import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
-import * as CreateSessionDal from 'water-abstraction-engine/dal/create-session.dal.js'
 import * as FetchUserByResetGuidDal from '../../../../src/dal/users/fetch-user-by-reset-guid.dal.js'
 
 // Thing under test
-import InitiateChangePasswordSessionService from '../../../../src/services/users/reset-password/initiate-change-password-session.service.js'
+import SetupChangePasswordService from '../../../../src/services/users/reset-password/setup-change-password.service.js'
 
-describe('Users - Reset Password - Initiate Change Password Session service', () => {
+describe('Users - Reset Password - Setup Change Password service', () => {
   let resetGuid
-  let sessionId
   let yarStub
 
   beforeEach(() => {
     resetGuid = generateUUID()
-    sessionId = generateUUID()
 
     yarStub = YarStub()
 
     vi.useFakeTimers({ now: new Date('2026-11-27T10:00:00.000Z'), toFake: ['Date'] })
-
-    vi.spyOn(CreateSessionDal, 'default').mockResolvedValue({ id: sessionId })
   })
 
   afterEach(() => {
@@ -47,22 +42,16 @@ describe('Users - Reset Password - Initiate Change Password Session service', ()
         vi.spyOn(FetchUserByResetGuidDal, 'default').mockResolvedValue(user)
       })
 
-      it('creates a session containing the user', async () => {
-        await InitiateChangePasswordSessionService(resetGuid, yarStub)
-
-        expect(CreateSessionDal.default).toHaveBeenCalledWith({ user })
-      })
-
       it('does not set a notification', async () => {
-        await InitiateChangePasswordSessionService(resetGuid, yarStub)
+        await SetupChangePasswordService(resetGuid, yarStub)
 
         expect(yarStub.flash).not.toHaveBeenCalled()
       })
 
       it('returns the redirect URL for the change password page', async () => {
-        const result = await InitiateChangePasswordSessionService(resetGuid, yarStub)
+        const result = await SetupChangePasswordService(resetGuid, yarStub)
 
-        expect(result).toEqual({ redirectUrl: `/ext/users/reset-password/${sessionId}/change-password` })
+        expect(result).toEqual({ redirectUrl: `/ext/users/reset-password/change-password/${resetGuid}` })
       })
     })
 
@@ -78,7 +67,7 @@ describe('Users - Reset Password - Initiate Change Password Session service', ()
       })
 
       it('sets the link expired notification', async () => {
-        await InitiateChangePasswordSessionService(resetGuid, yarStub)
+        await SetupChangePasswordService(resetGuid, yarStub)
 
         const [flashType, notification] = yarStub.flash.mock.calls[0]
 
@@ -90,7 +79,7 @@ describe('Users - Reset Password - Initiate Change Password Session service', ()
       })
 
       it('returns the redirect URL for the reset password email page', async () => {
-        const result = await InitiateChangePasswordSessionService(resetGuid, yarStub)
+        const result = await SetupChangePasswordService(resetGuid, yarStub)
 
         expect(result).toEqual({ redirectUrl: '/ext/users/reset-password/email' })
       })
@@ -104,7 +93,7 @@ describe('Users - Reset Password - Initiate Change Password Session service', ()
       })
 
       it('sets the link expired notification', async () => {
-        await InitiateChangePasswordSessionService(resetGuid, yarStub)
+        await SetupChangePasswordService(resetGuid, yarStub)
 
         const [flashType, notification] = yarStub.flash.mock.calls[0]
 
@@ -116,7 +105,7 @@ describe('Users - Reset Password - Initiate Change Password Session service', ()
       })
 
       it('returns the redirect URL for the reset password email page', async () => {
-        const result = await InitiateChangePasswordSessionService(resetGuid, yarStub)
+        const result = await SetupChangePasswordService(resetGuid, yarStub)
 
         expect(result).toEqual({ redirectUrl: '/ext/users/reset-password/email' })
       })
@@ -129,7 +118,7 @@ describe('Users - Reset Password - Initiate Change Password Session service', ()
     })
 
     it('sets the link expired notification', async () => {
-      await InitiateChangePasswordSessionService(resetGuid, yarStub)
+      await SetupChangePasswordService(resetGuid, yarStub)
 
       const [flashType, notification] = yarStub.flash.mock.calls[0]
 
@@ -141,7 +130,7 @@ describe('Users - Reset Password - Initiate Change Password Session service', ()
     })
 
     it('returns the redirect URL for the reset password email page', async () => {
-      const result = await InitiateChangePasswordSessionService(resetGuid, yarStub)
+      const result = await SetupChangePasswordService(resetGuid, yarStub)
 
       expect(result).toEqual({ redirectUrl: '/ext/users/reset-password/email' })
     })

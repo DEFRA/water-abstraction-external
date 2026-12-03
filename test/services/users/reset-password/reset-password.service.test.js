@@ -59,7 +59,7 @@ describe('Users - Reset Password - Reset Password service', () => {
         messageRef: 'password_reset_email',
         messageType: 'email',
         personalisation: {
-          reset_url: `${domains.external}/ext/users/reset-password/setup/change-password/${resetGuid}`
+          reset_url: `${domains.external}/ext/users/reset-password/create-password/setup/${resetGuid}`
         },
         recipient: email
       })

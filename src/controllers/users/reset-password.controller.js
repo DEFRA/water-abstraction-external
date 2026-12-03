@@ -4,7 +4,7 @@
  * @module ResetPasswordController
  */
 
-import InitiateChangePasswordSessionService from '../../services/users/reset-password/initiate-change-password-session.service.js'
+import SetupChangePasswordService from '../../services/users/reset-password/setup-change-password.service.js'
 import SubmitChangePasswordService from '../../services/users/reset-password/submit-change-password.service.js'
 import SubmitEmailService from '../../services/users/reset-password/submit-email.service.js'
 import ViewChangePasswordService from '../../services/users/reset-password/view-change-password.service.js'
@@ -17,7 +17,7 @@ export async function setupChangePassword(request, h) {
     yar
   } = request
 
-  const pageData = await InitiateChangePasswordSessionService(resetGuid, yar)
+  const pageData = await SetupChangePasswordService(resetGuid, yar)
 
   return h.redirect(pageData.redirectUrl)
 }
@@ -25,10 +25,11 @@ export async function setupChangePassword(request, h) {
 export async function submitChangePassword(request, h) {
   const {
     payload,
-    params: { sessionId }
+    params: { resetGuid },
+    yar
   } = request
 
-  const pageData = await SubmitChangePasswordService(sessionId, payload)
+  const pageData = await SubmitChangePasswordService(resetGuid, payload, yar)
 
   if (pageData.error) {
     return h.view('users/reset-password/change-password.njk', pageData)
@@ -51,10 +52,15 @@ export async function submitEmail(request, h) {
 
 export async function viewChangePassword(request, h) {
   const {
-    params: { sessionId }
+    params: { resetGuid },
+    yar
   } = request
 
-  const pageData = await ViewChangePasswordService(sessionId)
+  const pageData = await ViewChangePasswordService(resetGuid, yar)
+
+  if (pageData.redirectUrl) {
+    return h.redirect(pageData.redirectUrl)
+  }
 
   return h.view('users/reset-password/change-password.njk', pageData)
 }

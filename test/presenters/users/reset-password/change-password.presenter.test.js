@@ -1,22 +1,13 @@
 // Test framework
-import { beforeEach, describe, expect, it } from 'vitest'
-
-// Test helpers
-import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
+import { describe, expect, it } from 'vitest'
 
 // Thing under test
 import ChangePasswordPresenter from '../../../../src/presenters/users/reset-password/change-password.presenter.js'
 
-describe('Users - Reset Password - Change Password presenter', () => {
-  let session
-
-  describe('when called', () => {
-    beforeEach(() => {
-      session = SessionModelStub({})
-    })
-
+describe('Users - Reset Password - Change Password Presenter', () => {
+  describe('when called without submitted passwords', () => {
     it('returns page data for the view', () => {
-      const result = ChangePasswordPresenter(session)
+      const result = ChangePasswordPresenter()
 
       expect(result).toEqual({
         confirmPassword: null,
@@ -26,16 +17,9 @@ describe('Users - Reset Password - Change Password presenter', () => {
     })
   })
 
-  describe('when the passwords have been entered', () => {
-    beforeEach(() => {
-      session = SessionModelStub({})
-
-      session.confirmPassword = 'Password2!'
-      session.password = 'Password1!'
-    })
-
-    it('returns the passwords entered', () => {
-      const result = ChangePasswordPresenter(session)
+  describe('when called with submitted passwords', () => {
+    it('returns page data for the view, with the passwords', () => {
+      const result = ChangePasswordPresenter('Password2!', 'Password1!')
 
       expect(result).toEqual({
         confirmPassword: 'Password2!',
