@@ -25,11 +25,10 @@ export async function setupChangePassword(request, h) {
 export async function submitChangePassword(request, h) {
   const {
     payload,
-    params: { resetGuid },
-    yar
+    params: { resetGuid }
   } = request
 
-  const pageData = await SubmitChangePasswordService(resetGuid, payload, yar)
+  const pageData = await SubmitChangePasswordService(resetGuid, payload)
 
   if (pageData.error) {
     return h.view('users/reset-password/change-password.njk', pageData)
@@ -52,15 +51,10 @@ export async function submitEmail(request, h) {
 
 export async function viewChangePassword(request, h) {
   const {
-    params: { resetGuid },
-    yar
+    params: { resetGuid }
   } = request
 
-  const pageData = await ViewChangePasswordService(resetGuid, yar)
-
-  if (pageData.redirectUrl) {
-    return h.redirect(pageData.redirectUrl)
-  }
+  const pageData = ViewChangePasswordService(resetGuid)
 
   return h.view('users/reset-password/change-password.njk', pageData)
 }

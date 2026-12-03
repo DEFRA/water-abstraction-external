@@ -174,38 +174,18 @@ describe('Users - Reset password controller', () => {
           method: 'GET',
           url: `/users/reset-password/change-password/${resetGuid}`
         }
-      })
 
-      describe('when the link is valid', () => {
-        beforeEach(() => {
-          vi.spyOn(ViewChangePasswordService, 'default').mockResolvedValue({
-            confirmPassword: null,
-            pageTitle: 'Change your password',
-            password: null
-          })
-        })
-
-        it('returns the page successfully', async () => {
-          const response = await server.inject(options)
-
-          expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-          expect(response.payload).toContain('Change your password')
+        vi.spyOn(ViewChangePasswordService, 'default').mockReturnValue({
+          backLink: { href: '', text: 'Back' },
+          pageTitle: 'Change your password'
         })
       })
 
-      describe('when the link has expired', () => {
-        beforeEach(() => {
-          vi.spyOn(ViewChangePasswordService, 'default').mockResolvedValue({
-            redirectUrl: '/ext/users/reset-password/email'
-          })
-        })
+      it('returns the page successfully', async () => {
+        const response = await server.inject(options)
 
-        it('redirects to the reset password email page', async () => {
-          const response = await server.inject(options)
-
-          expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-          expect(response.headers.location).toEqual('/ext/users/reset-password/email')
-        })
+        expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+        expect(response.payload).toContain('Change your password')
       })
     })
 
