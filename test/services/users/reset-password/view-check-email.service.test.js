@@ -11,7 +11,7 @@ describe('Users - Reset Password - View Check Email service', () => {
 
       expect(result).toEqual({
         pageTitle: 'Check your email',
-        resetPasswordLink: '/ext/users/reset-password'
+        resetPasswordLink: '/ext/users/reset-password/email'
       })
     })
   })

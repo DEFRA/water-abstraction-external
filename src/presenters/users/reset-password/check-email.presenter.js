@@ -11,6 +11,6 @@
 export default function checkEmailPresenter() {
   return {
     pageTitle: 'Check your email',
-    resetPasswordLink: '/ext/users/reset-password'
+    resetPasswordLink: '/ext/users/reset-password/email'
   }
 }
