@@ -1,19 +1,20 @@
 /**
- * Formats data for the '' page
+ * Formats data for the '/users/reset-password/change-password/{resetGuid}' page
  * @module ChangePasswordPresenter
  */
 
 /**
- * Formats data for the '' page
+ * Formats data for the '/users/reset-password/change-password/{resetGuid}' page
+ *
+ * @param {string} [confirmPassword] - The submitted confirm password, if any
+ * @param {string} [password] - The submitted password, if any
  *
  * @returns {object} The data formatted for the view template
  */
-export default function changePasswordPresenter() {
+export default function changePasswordPresenter(confirmPassword, password) {
   return {
-    backLink: {
-      href: '',
-      text: 'Back'
-    },
-    pageTitle: ''
+    confirmPassword: confirmPassword ?? null,
+    pageTitle: 'Change your password',
+    password: password ?? null
   }
 }

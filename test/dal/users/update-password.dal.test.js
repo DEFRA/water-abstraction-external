@@ -2,9 +2,9 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
 // Test helpers
+import bcryptjs from 'water-abstraction-engine/wrappers/bcryptjs.wrapper.js'
 import UserHelper from 'water-abstraction-engine/test/helpers/user.helper.js'
 import UserModel from 'water-abstraction-engine/models/user.model.js'
-import { compareSync } from 'bcryptjs'
 import { generateExternalEmailAddress, generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Thing under test
@@ -29,7 +29,7 @@ describe('Users - Update Password DAL', () => {
 
       const updatedUser = await UserModel.query().findById(user.id)
 
-      expect(compareSync('Password1!', updatedUser.password)).toBe(true)
+      expect(bcryptjs.compareSync('Password1!', updatedUser.password)).toBe(true)
       expect(updatedUser.badLogins).toEqual(0)
       expect(updatedUser.resetGuid).toBeNull()
       expect(updatedUser.resetRequired).toEqual(0)
