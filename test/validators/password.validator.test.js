@@ -2,12 +2,12 @@
 import { describe, expect, it } from 'vitest'
 
 // Thing under test
-import CreatePasswordValidator from '../../../../src/validators/users/register/create-password.validator.js'
+import PasswordValidator from '../../src/validators/password.validator.js'
 
-describe('Users - Register - Create Password validator', () => {
+describe('Password validator', () => {
   describe('when valid data is provided', () => {
     it('confirms the data is valid', () => {
-      const result = CreatePasswordValidator({ confirmPassword: 'Password1!', password: 'Password1!' })
+      const result = PasswordValidator({ confirmPassword: 'Password1!', password: 'Password1!' })
 
       expect(result.value).toEqual({ confirmPassword: 'Password1!', password: 'Password1!' })
       expect(result.error).toBeUndefined()
@@ -17,7 +17,7 @@ describe('Users - Register - Create Password validator', () => {
   describe('when invalid data is provided', () => {
     describe('because no password was entered', () => {
       it('fails validation', () => {
-        const result = CreatePasswordValidator({})
+        const result = PasswordValidator({})
 
         expect(result.error.details[0].message).toEqual('Your password must be at least 8 characters long')
         expect(result.error.details[0].path[0]).toEqual('password')
@@ -28,7 +28,7 @@ describe('Users - Register - Create Password validator', () => {
 
     describe('because an empty password was entered', () => {
       it('fails validation', () => {
-        const result = CreatePasswordValidator({ confirmPassword: '', password: '' })
+        const result = PasswordValidator({ confirmPassword: '', password: '' })
 
         expect(result.error.details[0].message).toEqual('Your password must be at least 8 characters long')
         expect(result.error.details[0].path[0]).toEqual('password')
@@ -37,7 +37,7 @@ describe('Users - Register - Create Password validator', () => {
 
     describe('because the password is too short', () => {
       it('fails validation', () => {
-        const result = CreatePasswordValidator({ confirmPassword: 'Pass1!', password: 'Pass1!' })
+        const result = PasswordValidator({ confirmPassword: 'Pass1!', password: 'Pass1!' })
 
         expect(result.error.details[0].message).toEqual('Your password must be at least 8 characters long')
         expect(result.error.details[0].path[0]).toEqual('password')
@@ -46,7 +46,7 @@ describe('Users - Register - Create Password validator', () => {
 
     describe('because the password has no uppercase character', () => {
       it('fails validation', () => {
-        const result = CreatePasswordValidator({ confirmPassword: 'password1!', password: 'password1!' })
+        const result = PasswordValidator({ confirmPassword: 'password1!', password: 'password1!' })
 
         expect(result.error.details[0].message).toEqual('Your password must contain an uppercase character')
         expect(result.error.details[0].path[0]).toEqual('password')
@@ -55,7 +55,7 @@ describe('Users - Register - Create Password validator', () => {
 
     describe('because the password has no symbol', () => {
       it('fails validation', () => {
-        const result = CreatePasswordValidator({ confirmPassword: 'Password1', password: 'Password1' })
+        const result = PasswordValidator({ confirmPassword: 'Password1', password: 'Password1' })
 
         expect(result.error.details[0].message).toEqual('Your password must contain a symbol character')
         expect(result.error.details[0].path[0]).toEqual('password')
@@ -64,7 +64,7 @@ describe('Users - Register - Create Password validator', () => {
 
     describe('because the passwords do not match', () => {
       it('fails validation', () => {
-        const result = CreatePasswordValidator({ confirmPassword: 'Password2!', password: 'Password1!' })
+        const result = PasswordValidator({ confirmPassword: 'Password2!', password: 'Password1!' })
 
         expect(result.error.details[0].message).toEqual('Passwords must match')
         expect(result.error.details[0].path[0]).toEqual('confirmPassword')
@@ -73,7 +73,7 @@ describe('Users - Register - Create Password validator', () => {
 
     describe('because the password was not confirmed', () => {
       it('fails validation', () => {
-        const result = CreatePasswordValidator({ confirmPassword: '', password: 'Password1!' })
+        const result = PasswordValidator({ confirmPassword: '', password: 'Password1!' })
 
         expect(result.error.details[0].message).toEqual('Passwords must match')
         expect(result.error.details[0].path[0]).toEqual('confirmPassword')
