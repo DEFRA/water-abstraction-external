@@ -10,9 +10,9 @@ import * as CreateEmailRequest from 'water-abstraction-engine/requests/notify/cr
 import * as UpdateNotificationDal from 'water-abstraction-engine/dal/notifications/update-notification.dal.js'
 
 // Thing under test
-import SendResetPasswordEmailService from '../../../../src/services/users/register/send-reset-password-email.service.js'
+import SendResetPasswordEmailService from '../../../../src/services/users/reset-password/send-reset-password-email.service.js'
 
-describe('Users - Register - Send Reset Password Email service', () => {
+describe('Users - Reset Password - Send Reset Password Email service', () => {
   let createEmailRequestStub
   let notification
   let notifierStub
@@ -24,9 +24,9 @@ describe('Users - Register - Send Reset Password Email service', () => {
 
     notification = {
       id: generateUUID(),
-      messageRef: 'existing_user_verification_email',
+      messageRef: 'password_reset_email',
       messageType: 'email',
-      personalisation: { link: 'https://external.com/link' },
+      personalisation: { reset_url: 'https://external.com/link' },
       recipient: 'new.user@example.com'
     }
 
@@ -61,10 +61,10 @@ describe('Users - Register - Send Reset Password Email service', () => {
       await SendResetPasswordEmailService(notification)
 
       expect(createEmailRequestStub).toHaveBeenCalledWith(
-        'd9654596-a533-47e9-aa27-2cf869c6aa13',
+        'a699123a-fa28-4938-8d64-5729a36f4437',
         'new.user@example.com',
         {
-          personalisation: { link: 'https://external.com/link' }
+          personalisation: { reset_url: 'https://external.com/link' }
         }
       )
     })
@@ -91,7 +91,7 @@ describe('Users - Register - Send Reset Password Email service', () => {
     beforeEach(() => {
       vi.spyOn(CreateEmailRequest, 'default').mockResolvedValue({
         response: {
-          body: { errors: [{ error: 'BadRequestError', message: 'Missing personalisation: link' }] },
+          body: { errors: [{ error: 'BadRequestError', message: 'Missing personalisation: reset_url' }] },
           statusCode: 400
         },
         succeeded: false
@@ -103,7 +103,7 @@ describe('Users - Register - Send Reset Password Email service', () => {
 
       expect(updateNotificationStub).toHaveBeenCalledWith(notification, {
         notifyError:
-          '{"errors":[{"error":"BadRequestError","message":"Missing personalisation: link"}],"message":"Request failed with status code 400","status":400}',
+          '{"errors":[{"error":"BadRequestError","message":"Missing personalisation: reset_url"}],"message":"Request failed with status code 400","status":400}',
         status: 'error'
       })
     })

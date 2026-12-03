@@ -9,7 +9,7 @@ import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 import * as CreateNotificationDal from '../../../../src/dal/notifications/create-notification.dal.js'
 import * as CreateUserDal from '../../../../src/dal/users/create-user.dal.js'
 import * as FetchUserByEmailDal from '../../../../src/dal/users/fetch-user-by-email.dal.js'
-import * as SendResetPasswordEmailService from '../../../../src/services/users/register/send-reset-password-email.service.js'
+import * as SendExistingUserEmailService from '../../../../src/services/users/register/send-existing-user-email.service.js'
 import * as SendVerificationEmailService from '../../../../src/services/users/register/send-verification-email.service.js'
 import * as UpdateResetGuidDal from '../../../../src/dal/users/update-reset-guid.dal.js'
 
@@ -26,7 +26,7 @@ describe('Users - Register - Create Account service', () => {
   let fetchUserByEmailStub
   let notification
   let resetGuid
-  let sendResetPasswordEmailStub
+  let sendExistingUserEmailStub
   let sendVerificationEmailStub
   let updateResetGuidStub
 
@@ -38,7 +38,7 @@ describe('Users - Register - Create Account service', () => {
     createUserStub = vi.spyOn(CreateUserDal, 'default').mockResolvedValue({ resetGuid })
     fetchUserByEmailStub = vi.spyOn(FetchUserByEmailDal, 'default').mockResolvedValue(undefined)
     updateResetGuidStub = vi.spyOn(UpdateResetGuidDal, 'default').mockResolvedValue(resetGuid)
-    sendResetPasswordEmailStub = vi.spyOn(SendResetPasswordEmailService, 'default').mockResolvedValue()
+    sendExistingUserEmailStub = vi.spyOn(SendExistingUserEmailService, 'default').mockResolvedValue()
     sendVerificationEmailStub = vi.spyOn(SendVerificationEmailService, 'default').mockResolvedValue()
   })
 
@@ -71,7 +71,7 @@ describe('Users - Register - Create Account service', () => {
         recipient: email
       })
       expect(sendVerificationEmailStub).toHaveBeenCalledWith(notification)
-      expect(sendResetPasswordEmailStub).not.toHaveBeenCalled()
+      expect(sendExistingUserEmailStub).not.toHaveBeenCalled()
     })
   })
 
@@ -86,7 +86,7 @@ describe('Users - Register - Create Account service', () => {
       expect(createUserStub).not.toHaveBeenCalled()
       expect(updateResetGuidStub).not.toHaveBeenCalled()
       expect(createNotificationStub).not.toHaveBeenCalled()
-      expect(sendResetPasswordEmailStub).not.toHaveBeenCalled()
+      expect(sendExistingUserEmailStub).not.toHaveBeenCalled()
       expect(sendVerificationEmailStub).not.toHaveBeenCalled()
     })
   })
@@ -106,7 +106,7 @@ describe('Users - Register - Create Account service', () => {
       expect(createUserStub).not.toHaveBeenCalled()
     })
 
-    it('sets a new reset GUID, creates the existing user notification and sends the reset password email', async () => {
+    it('sets a new reset GUID, creates the existing user notification and sends the existing user email', async () => {
       await CreateAccountService(email)
 
       expect(updateResetGuidStub).toHaveBeenCalledWith(123)
@@ -119,7 +119,7 @@ describe('Users - Register - Create Account service', () => {
         },
         recipient: email
       })
-      expect(sendResetPasswordEmailStub).toHaveBeenCalledWith(notification)
+      expect(sendExistingUserEmailStub).toHaveBeenCalledWith(notification)
       expect(sendVerificationEmailStub).not.toHaveBeenCalled()
     })
   })
@@ -148,7 +148,7 @@ describe('Users - Register - Create Account service', () => {
         recipient: email
       })
       expect(sendVerificationEmailStub).toHaveBeenCalledWith(notification)
-      expect(sendResetPasswordEmailStub).not.toHaveBeenCalled()
+      expect(sendExistingUserEmailStub).not.toHaveBeenCalled()
     })
   })
 })
