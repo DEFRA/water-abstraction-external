@@ -1,17 +1,17 @@
 /**
- * Orchestrates validating the data for the '/users/reset-password' page
+ * Orchestrates validating the data for the '/users/reset-password/email' page
  *
- * @module SubmitResetPasswordService
+ * @module SubmitEmailService
  */
 
 import { formatEmail, formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
+import EmailPresenter from '../../../presenters/users/reset-password/email.presenter.js'
 import EmailValidator from '../../../validators/email.validator.js'
-import ResetPasswordPresenter from '../../../presenters/users/reset-password.presenter.js'
 import ResetPasswordService from './reset-password.service.js'
 
 /**
- * Orchestrates validating the data for the '/users/reset-password' page
+ * Orchestrates validating the data for the '/users/reset-password/email' page
  *
  * If valid, the reset password email is sent if an account exists. Either way the user is redirected to the check email
  * page, so we do not reveal whether an account exists.
@@ -22,7 +22,7 @@ import ResetPasswordService from './reset-password.service.js'
  *
  * @returns {Promise<object>} The redirect URL, or the data formatted for the view template with errors
  */
-export default async function submitResetPasswordService(payload) {
+export default async function submitEmailService(payload) {
   const validationResult = _validate(payload)
 
   if (!validationResult) {
@@ -35,7 +35,7 @@ export default async function submitResetPasswordService(payload) {
     }
   }
 
-  const pageData = ResetPasswordPresenter(payload.email)
+  const pageData = EmailPresenter(payload.email)
 
   return {
     error: validationResult,

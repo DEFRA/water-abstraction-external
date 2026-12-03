@@ -7,9 +7,9 @@ import LoggerStub from 'water-abstraction-engine/test/stubs/logger.stub.js'
 import { postRequestOptions } from 'water-abstraction-engine/test/general.js'
 
 // Things we need to stub
-import * as SubmitResetPasswordService from '../../../src/services/users/reset-password/submit-reset-password.service.js'
+import * as SubmitEmailService from '../../../src/services/users/reset-password/submit-email.service.js'
 import * as ViewCheckEmailService from '../../../src/services/users/reset-password/view-check-email.service.js'
-import * as ViewResetPasswordService from '../../../src/services/users/reset-password/view-reset-password.service.js'
+import * as ViewEmailService from '../../../src/services/users/reset-password/view-email.service.js'
 
 // For running our service
 import { init } from '../../../src/server.js'
@@ -38,15 +38,15 @@ describe('Users - Reset password controller', () => {
     await server.stop()
   })
 
-  describe('/users/reset-password', () => {
+  describe('/users/reset-password/email', () => {
     describe('GET', () => {
       beforeEach(() => {
         options = {
           method: 'GET',
-          url: '/users/reset-password'
+          url: '/users/reset-password/email'
         }
 
-        vi.spyOn(ViewResetPasswordService, 'default').mockReturnValue({
+        vi.spyOn(ViewEmailService, 'default').mockReturnValue({
           email: null,
           pageTitle: 'Reset your password'
         })
@@ -62,12 +62,12 @@ describe('Users - Reset password controller', () => {
 
     describe('POST', () => {
       beforeEach(() => {
-        options = postRequestOptions('/users/reset-password', {}, null)
+        options = postRequestOptions('/users/reset-password/email', {}, null)
       })
 
       describe('when a request is valid', () => {
         beforeEach(() => {
-          vi.spyOn(SubmitResetPasswordService, 'default').mockReturnValue({
+          vi.spyOn(SubmitEmailService, 'default').mockReturnValue({
             redirectUrl: '/ext/users/reset-password/check-email'
           })
         })
@@ -82,7 +82,7 @@ describe('Users - Reset password controller', () => {
 
       describe('when a request is invalid', () => {
         beforeEach(() => {
-          vi.spyOn(SubmitResetPasswordService, 'default').mockReturnValue({
+          vi.spyOn(SubmitEmailService, 'default').mockReturnValue({
             email: 'big.farm',
             error: {
               email: { text: 'Enter an email address in the right format, for example, name@example.com' },
@@ -117,7 +117,7 @@ describe('Users - Reset password controller', () => {
 
         vi.spyOn(ViewCheckEmailService, 'default').mockReturnValue({
           pageTitle: 'Check your email',
-          resetPasswordLink: '/ext/users/reset-password'
+          resetPasswordLink: '/ext/users/reset-password/email'
         })
       })
 

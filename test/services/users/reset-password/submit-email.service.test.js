@@ -5,9 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as ResetPasswordService from '../../../../src/services/users/reset-password/reset-password.service.js'
 
 // Thing under test
-import SubmitResetPasswordService from '../../../../src/services/users/reset-password/submit-reset-password.service.js'
+import SubmitEmailService from '../../../../src/services/users/reset-password/submit-email.service.js'
 
-describe('Users - Reset Password - Submit Reset Password service', () => {
+describe('Users - Reset Password - Submit Email service', () => {
   let resetPasswordStub
 
   beforeEach(() => {
@@ -20,13 +20,13 @@ describe('Users - Reset Password - Submit Reset Password service', () => {
 
   describe('when called with a valid payload', () => {
     it('sends the reset password email for the formatted email address', async () => {
-      await SubmitResetPasswordService({ email: 'Licences@BigFarm.co.uk' })
+      await SubmitEmailService({ email: 'Licences@BigFarm.co.uk' })
 
       expect(resetPasswordStub).toHaveBeenCalledWith('licences@bigfarm.co.uk')
     })
 
     it('redirects to the check email page', async () => {
-      const result = await SubmitResetPasswordService({ email: 'licences@bigfarm.co.uk' })
+      const result = await SubmitEmailService({ email: 'licences@bigfarm.co.uk' })
 
       expect(result).toEqual({ redirectUrl: '/ext/users/reset-password/check-email' })
     })
@@ -34,13 +34,13 @@ describe('Users - Reset Password - Submit Reset Password service', () => {
 
   describe('when validation fails', () => {
     it('does not send the reset password email', async () => {
-      await SubmitResetPasswordService({ email: 'big.farm' })
+      await SubmitEmailService({ email: 'big.farm' })
 
       expect(resetPasswordStub).not.toHaveBeenCalled()
     })
 
     it('returns page data for the view, with errors', async () => {
-      const result = await SubmitResetPasswordService({ email: 'big.farm' })
+      const result = await SubmitEmailService({ email: 'big.farm' })
 
       expect(result).toEqual({
         email: 'big.farm',

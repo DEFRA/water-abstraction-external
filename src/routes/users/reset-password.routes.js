@@ -5,9 +5,11 @@
  */
 
 import {
-  submitResetPassword,
+  submitChangePassword,
+  submitEmail,
+  viewChangePassword,
   viewCheckEmail,
-  viewResetPassword
+  viewEmail
 } from '../../controllers/users/reset-password.controller.js'
 
 export default [
@@ -15,17 +17,17 @@ export default [
     method: 'GET',
     options: {
       auth: false,
-      handler: viewResetPassword
+      handler: viewEmail
     },
-    path: '/users/reset-password'
+    path: '/users/reset-password/email'
   },
   {
     method: 'POST',
     options: {
       auth: false,
-      handler: submitResetPassword
+      handler: submitEmail
     },
-    path: '/users/reset-password'
+    path: '/users/reset-password/email'
   },
   {
     method: 'GET',
@@ -34,5 +36,21 @@ export default [
       handler: viewCheckEmail
     },
     path: '/users/reset-password/check-email'
+  },
+  {
+    method: 'GET',
+    options: {
+      auth: false,
+      handler: viewChangePassword
+    },
+    path: '/users/reset-password/change-password/{resetGuid}'
+  },
+  {
+    method: 'POST',
+    options: {
+      auth: false,
+      handler: submitChangePassword
+    },
+    path: '/users/reset-password/change-password/{resetGuid}'
   }
 ]
