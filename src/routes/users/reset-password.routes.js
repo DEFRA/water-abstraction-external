@@ -5,6 +5,7 @@
  */
 
 import {
+  setupChangePassword,
   submitChangePassword,
   submitEmail,
   viewChangePassword,
@@ -36,6 +37,14 @@ export default [
       handler: viewCheckEmail
     },
     path: '/users/reset-password/check-email'
+  },
+  {
+    method: 'GET',
+    options: {
+      auth: false,
+      handler: setupChangePassword
+    },
+    path: '/users/reset-password/change-password/setup/{resetGuid}'
   },
   {
     method: 'GET',

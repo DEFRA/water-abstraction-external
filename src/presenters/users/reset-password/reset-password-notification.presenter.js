@@ -23,7 +23,7 @@ export default function resetPasswordNotificationPresenter(email, resetGuid) {
     messageRef: 'password_reset_email',
     messageType: 'email',
     personalisation: {
-      reset_url: `${external}/ext/users/reset-password/change-password/${resetGuid}`
+      reset_url: `${external}/ext/users/reset-password/change-password/setup/${resetGuid}`
     },
     recipient: email
   }

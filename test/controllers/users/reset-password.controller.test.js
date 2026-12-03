@@ -8,6 +8,7 @@ import { postRequestOptions } from 'water-abstraction-engine/test/general.js'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
+import * as SetupChangePasswordService from '../../../src/services/users/reset-password/setup-change-password.service.js'
 import * as SubmitChangePasswordService from '../../../src/services/users/reset-password/submit-change-password.service.js'
 import * as SubmitEmailService from '../../../src/services/users/reset-password/submit-email.service.js'
 import * as ViewChangePasswordService from '../../../src/services/users/reset-password/view-change-password.service.js'
@@ -130,6 +131,32 @@ describe('Users - Reset password controller', () => {
         expect(response.statusCode).toEqual(HTTP_STATUS_OK)
         expect(response.payload).toContain('Check your email')
         expect(response.payload).toContain('Has the email not arrived?')
+      })
+    })
+  })
+
+  describe('/users/reset-password/change-password/setup/{resetGuid}', () => {
+    describe('GET', () => {
+      let resetGuid
+
+      beforeEach(() => {
+        resetGuid = generateUUID()
+
+        options = {
+          method: 'GET',
+          url: `/users/reset-password/change-password/setup/${resetGuid}`
+        }
+
+        vi.spyOn(SetupChangePasswordService, 'default').mockResolvedValue({
+          redirectUrl: `/ext/users/reset-password/change-password/${resetGuid}`
+        })
+      })
+
+      it('redirects to the URL returned by the service', async () => {
+        const response = await server.inject(options)
+
+        expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
+        expect(response.headers.location).toEqual(`/ext/users/reset-password/change-password/${resetGuid}`)
       })
     })
   })

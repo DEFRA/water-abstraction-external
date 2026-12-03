@@ -10,7 +10,7 @@ import { generateUUID, timestampForPostgres } from 'water-abstraction-engine/lib
  * Set a new reset GUID for a user
  *
  * The reset GUID is what identifies the user when they follow the link to set or reset their password
- * (`/ext/users/reset-password/change-password/{resetGuid}`). The user is found by matching it against `users.reset_guid`.
+ * (`/ext/users/reset-password/change-password/setup/{resetGuid}`). The user is found by matching it against `users.reset_guid`.
  *
  * We need it when someone tries to register with an email address that already has an account. They are sent an email
  * with a link to sign in and a link to reset their password, and the reset link needs a valid GUID. An existing user
