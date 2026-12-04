@@ -1,0 +1,51 @@
+/**
+ * Orchestrates validating the data for the '/licences/add/{sessionId}/licence-number' page
+ *
+ * @module SubmitLicenceNumberService
+ */
+
+import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
+import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
+import { checkUrl } from 'water-abstraction-engine/lib/check-page.lib.js'
+
+import LicenceNumberPresenter from '../../../presenters/licences/add/licence-number.presenter.js'
+import LicenceNumberValidator from '../../../validators/licences/add/licence-number.validator.js'
+
+/**
+ * Orchestrates validating the data for the '/licences/add/{sessionId}/licence-number' page
+ *
+ * @param {string} sessionId - The UUID of the current session
+ * @param {object} payload - The submitted form data
+ *
+ * @returns {Promise<object>} The data formatted for the view template
+ */
+export default async function submitLicenceNumberService(sessionId, payload) {
+  const session = await FetchSessionDal(sessionId)
+
+  const validationResult = _validate(payload)
+
+  if (!validationResult) {
+    await _save(session, payload)
+
+    return {
+      redirectUrl: checkUrl(session, `/ext/licences/add/${sessionId}/select-licences`)
+    }
+  }
+
+  const pageData = LicenceNumberPresenter(session)
+
+  return {
+    error: validationResult,
+    ...pageData
+  }
+}
+
+async function _save(session, payload) {
+  return session.$update()
+}
+
+function _validate(payload) {
+  const validationResult = LicenceNumberValidator(payload)
+
+  return formatValidationResult(validationResult)
+}
