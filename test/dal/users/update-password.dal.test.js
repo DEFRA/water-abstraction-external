@@ -11,10 +11,22 @@ import { generateExternalEmailAddress, generateUUID } from 'water-abstraction-en
 import UpdatePasswordDal from '../../../src/dal/users/update-password.dal.js'
 
 describe('Users - Update Password DAL', () => {
+  let otherUser
+  let resetGuid
   let user
 
   beforeAll(async () => {
+    resetGuid = generateUUID()
+
     user = await UserHelper.add({
+      application: 'water_vml',
+      badLogins: 3,
+      resetGuid,
+      resetRequired: 1,
+      username: generateExternalEmailAddress()
+    })
+
+    otherUser = await UserHelper.add({
       application: 'water_vml',
       badLogins: 3,
       resetGuid: generateUUID(),
@@ -24,8 +36,8 @@ describe('Users - Update Password DAL', () => {
   })
 
   describe('when called', () => {
-    it('sets the hashed password and clears the reset details', async () => {
-      await UpdatePasswordDal(user.id, 'Password1!')
+    it('sets the hashed password and clears the reset details for the user with the reset GUID', async () => {
+      await UpdatePasswordDal(resetGuid, 'Password1!')
 
       const updatedUser = await UserModel.query().findById(user.id)
 
@@ -33,6 +45,15 @@ describe('Users - Update Password DAL', () => {
       expect(updatedUser.badLogins).toEqual(0)
       expect(updatedUser.resetGuid).toBeNull()
       expect(updatedUser.resetRequired).toEqual(0)
+    })
+
+    it('does not update other users', async () => {
+      const unchangedUser = await UserModel.query().findById(otherUser.id)
+
+      expect(unchangedUser.password).toEqual(otherUser.password)
+      expect(unchangedUser.badLogins).toEqual(3)
+      expect(unchangedUser.resetGuid).toEqual(otherUser.resetGuid)
+      expect(unchangedUser.resetRequired).toEqual(1)
     })
   })
 })

@@ -2,11 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
-import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
+import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
-import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
-
 import * as UpdatePasswordDal from '../../../../src/dal/users/update-password.dal.js'
 
 // Thing under test
@@ -14,13 +12,12 @@ import SubmitCreatePasswordService from '../../../../src/services/users/register
 
 describe('Users - Register - Submit Create Password service', () => {
   let payload
-  let session
+  let resetGuid
   let updatePasswordStub
 
   beforeEach(() => {
-    session = SessionModelStub({ user: { id: 1234 } })
+    resetGuid = generateUUID()
 
-    vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
     updatePasswordStub = vi.spyOn(UpdatePasswordDal, 'default').mockResolvedValue()
   })
 
@@ -33,14 +30,14 @@ describe('Users - Register - Submit Create Password service', () => {
       payload = { confirmPassword: 'Password1!', password: 'Password1!' }
     })
 
-    it('saves the password for the user in the session', async () => {
-      await SubmitCreatePasswordService(session.id, payload)
+    it('saves the password for the user with the reset GUID', async () => {
+      await SubmitCreatePasswordService(resetGuid, payload)
 
-      expect(updatePasswordStub).toHaveBeenCalledWith(1234, 'Password1!')
+      expect(updatePasswordStub).toHaveBeenCalledWith(resetGuid, 'Password1!')
     })
 
     it('redirects to the sign in page', async () => {
-      const result = await SubmitCreatePasswordService(session.id, payload)
+      const result = await SubmitCreatePasswordService(resetGuid, payload)
 
       expect(result).toEqual({
         redirectUrl: '/signin'
@@ -54,13 +51,13 @@ describe('Users - Register - Submit Create Password service', () => {
     })
 
     it('does not save the password', async () => {
-      await SubmitCreatePasswordService(session.id, payload)
+      await SubmitCreatePasswordService(resetGuid, payload)
 
       expect(updatePasswordStub).not.toHaveBeenCalled()
     })
 
     it('returns page data for the view, with errors', async () => {
-      const result = await SubmitCreatePasswordService(session.id, payload)
+      const result = await SubmitCreatePasswordService(resetGuid, payload)
 
       expect(result).toEqual({
         confirmPassword: 'Password2!',

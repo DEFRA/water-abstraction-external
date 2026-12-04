@@ -4,7 +4,7 @@
  * @module RegisterController
  */
 
-import InitiateCreatePasswordSessionService from '../../services/users/register/initiate-create-password-session.service.js'
+import SetupCreatePasswordService from '../../services/users/register/setup-create-password.service.js'
 import SubmitCreatePasswordService from '../../services/users/register/submit-create-password.service.js'
 import SubmitEmailService from '../../services/users/register/submit-email.service.js'
 import SubmitResendEmailService from '../../services/users/register/submit-resend-email.service.js'
@@ -21,7 +21,7 @@ export async function setupCreatePassword(request, h) {
     yar
   } = request
 
-  const pageData = await InitiateCreatePasswordSessionService(resetGuid, yar)
+  const pageData = await SetupCreatePasswordService(resetGuid, yar)
 
   return h.redirect(pageData.redirectUrl)
 }
@@ -29,10 +29,10 @@ export async function setupCreatePassword(request, h) {
 export async function submitCreatePassword(request, h) {
   const {
     payload,
-    params: { sessionId }
+    params: { resetGuid }
   } = request
 
-  const pageData = await SubmitCreatePasswordService(sessionId, payload)
+  const pageData = await SubmitCreatePasswordService(resetGuid, payload)
 
   if (pageData.error) {
     return h.view('users/register/create-password.njk', pageData)
@@ -73,12 +73,8 @@ export async function viewCheckEmail(request, h) {
   return h.view('users/register/check-email.njk', pageData)
 }
 
-export async function viewCreatePassword(request, h) {
-  const {
-    params: { sessionId }
-  } = request
-
-  const pageData = await ViewCreatePasswordService(sessionId)
+export async function viewCreatePassword(_request, h) {
+  const pageData = ViewCreatePasswordService()
 
   return h.view('users/register/create-password.njk', pageData)
 }

@@ -1,7 +1,7 @@
 /**
- * Validates data submitted for the '/users/register/{sessionId}/create-password' page
+ * Validates a submitted new password and its confirmation
  *
- * @module CreatePasswordValidator
+ * @module PasswordValidator
  */
 
 import Joi from 'water-abstraction-engine/wrappers/joi.wrapper.js'
@@ -13,10 +13,11 @@ const SYMBOL_REGEX = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/
 const UPPERCASE_REGEX = /[A-Z]/
 
 /**
- * Validates data submitted for the '/users/register/{sessionId}/create-password' page
+ * Validates a submitted new password and its confirmation
  *
- * The rules match the legacy create password page. The password must be at least 8 characters long, and contain an
- * uppercase character and a symbol. The confirmed password must match it.
+ * Used by both the create password and change password pages. The rules match the legacy pages, which share one form.
+ * The password must be at least 8 characters long, and contain an uppercase character and a symbol. The confirmed
+ * password must match it.
  *
  * We have changed some legacy behaviour:
  *
@@ -34,7 +35,7 @@ const UPPERCASE_REGEX = /[A-Z]/
  * @returns {object} the result from calling Joi's schema.validate(). It will be an object with a `value:` property. If
  * any errors are found the `error:` property will also exist detailing what the issues were
  */
-export default function createPasswordValidator(payload) {
+export default function passwordValidator(payload) {
   const schema = Joi.object({
     confirmPassword: Joi.string().required().valid(Joi.ref('password')).messages({
       'any.only': PASSWORDS_MATCH_MESSAGE,
