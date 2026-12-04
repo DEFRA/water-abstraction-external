@@ -36,10 +36,10 @@ describe('Licences - Add - Submit Licence Number Service', () => {
     })
 
     describe('and the check page has not been visited', () => {
-      it('returns the redirect URL for the "select-licences" page', async () => {
+      it('returns the redirect URL for the "fao" page', async () => {
         const result = await SubmitLicenceNumberService(session.id, payload)
 
-        expect(result).toEqual({ redirectUrl: `/ext/licences/add/${session.id}/select-licences` })
+        expect(result).toEqual({ redirectUrl: `/ext/licences/add/${session.id}/fao` })
       })
     })
 

@@ -86,7 +86,7 @@ describe('Licences - Add controller', () => {
       describe('when a request is valid', () => {
         beforeEach(() => {
           vi.spyOn(SubmitLicenceNumberService, 'default').mockResolvedValue({
-            redirectUrl: `/ext/licences/add/${sessionId}/select-licences`
+            redirectUrl: `/ext/licences/add/${sessionId}/fao`
           })
         })
 
@@ -94,7 +94,7 @@ describe('Licences - Add controller', () => {
           const response = await server.inject(options)
 
           expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-          expect(response.headers.location).toEqual(`/ext/licences/add/${sessionId}/select-licences`)
+          expect(response.headers.location).toEqual(`/ext/licences/add/${sessionId}/fao`)
         })
       })
 

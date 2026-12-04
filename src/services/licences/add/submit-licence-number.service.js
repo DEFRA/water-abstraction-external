@@ -28,7 +28,7 @@ export default async function submitLicenceNumberService(sessionId, payload) {
     await _save(session, payload)
 
     return {
-      redirectUrl: checkUrl(session, `/ext/licences/add/${sessionId}/select-licences`)
+      redirectUrl: checkUrl(session, `/ext/licences/add/${sessionId}/fao`)
     }
   }
 
