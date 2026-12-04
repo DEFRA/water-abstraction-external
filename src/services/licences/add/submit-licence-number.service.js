@@ -8,6 +8,7 @@ import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 import { checkUrl } from 'water-abstraction-engine/lib/check-page.lib.js'
 
+import FetchLicenceDal from '../../../dal/licences/add/fetch-licence.dal.js'
 import LicenceNumberPresenter from '../../../presenters/licences/add/licence-number.presenter.js'
 import LicenceNumberValidator from '../../../validators/licences/add/licence-number.validator.js'
 
@@ -22,15 +23,20 @@ import LicenceNumberValidator from '../../../validators/licences/add/licence-num
 export default async function submitLicenceNumberService(sessionId, payload) {
   const session = await FetchSessionDal(sessionId)
 
-  const validationResult = _validate(payload)
+  const licenceRef = payload.licenceRef?.trim()
+  const licence = licenceRef ? await FetchLicenceDal(licenceRef) : null
+
+  const validationResult = _validate(payload, licence)
 
   if (!validationResult) {
-    await _save(session, payload)
+    await _save(session, licence)
 
     return {
       redirectUrl: checkUrl(session, `/ext/licences/add/${sessionId}/fao`)
     }
   }
+
+  session.licenceRef = payload.licenceRef ?? null
 
   const pageData = LicenceNumberPresenter(session)
 
@@ -40,12 +46,15 @@ export default async function submitLicenceNumberService(sessionId, payload) {
   }
 }
 
-async function _save(session, payload) {
+async function _save(session, licence) {
+  session.licenceId = licence.id
+  session.licenceRef = licence.licenceRef
+
   return session.$update()
 }
 
-function _validate(payload) {
-  const validationResult = LicenceNumberValidator(payload)
+function _validate(payload, licence) {
+  const validationResult = LicenceNumberValidator(payload, licence)
 
   return formatValidationResult(validationResult)
 }

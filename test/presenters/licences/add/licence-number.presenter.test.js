@@ -26,7 +26,30 @@ describe('Licences - Add - Licence Number Presenter', () => {
           href: '/licences',
           text: 'Back'
         },
-        pageTitle: ''
+        licenceRef: null,
+        pageTitle: 'Add a licence'
+      })
+    })
+
+    describe('the "licenceRef" property', () => {
+      describe('when a licence number has been entered', () => {
+        beforeEach(() => {
+          session.licenceRef = '01/123'
+        })
+
+        it('returns the licence number', () => {
+          const result = LicenceNumberPresenter(session)
+
+          expect(result.licenceRef).toEqual('01/123')
+        })
+      })
+
+      describe('when a licence number has not been entered', () => {
+        it('returns null', () => {
+          const result = LicenceNumberPresenter(session)
+
+          expect(result.licenceRef).toBeNull()
+        })
       })
     })
 
