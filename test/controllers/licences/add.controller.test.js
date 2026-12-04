@@ -66,7 +66,7 @@ describe('Licences - Add controller', () => {
 
         vi.spyOn(ViewLicenceNumberService, 'default').mockResolvedValue({
           backLink: { href: '/licences', text: 'Back' },
-          pageTitle: 'Add your licences to the service'
+          pageTitle: 'Add a licence'
         })
       })
 
@@ -74,7 +74,7 @@ describe('Licences - Add controller', () => {
         const response = await server.inject(options)
 
         expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-        expect(response.payload).toContain('Add your licences to the service')
+        expect(response.payload).toContain('Add a licence')
       })
     })
 
@@ -103,10 +103,10 @@ describe('Licences - Add controller', () => {
           vi.spyOn(SubmitLicenceNumberService, 'default').mockResolvedValue({
             backLink: { href: '/licences', text: 'Back' },
             error: {
-              errorList: [{ href: '#placeholder', text: '"placeholder" is required' }],
-              placeholder: { text: '"placeholder" is required' }
+              errorList: [{ href: '#licenceRef', text: 'Enter a licence number' }],
+              licenceRef: { text: 'Enter a licence number' }
             },
-            pageTitle: 'Add your licences to the service'
+            pageTitle: 'Add a licence'
           })
         })
 
@@ -114,7 +114,7 @@ describe('Licences - Add controller', () => {
           const response = await server.inject(options)
 
           expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-          expect(response.payload).toContain('Add your licences to the service')
+          expect(response.payload).toContain('Add a licence')
           expect(response.payload).toContain('There is a problem')
         })
       })
