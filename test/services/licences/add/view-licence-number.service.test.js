@@ -35,7 +35,8 @@ describe('Licences - Add - View Licence Number Service', () => {
           href: '/licences',
           text: 'Back'
         },
-        pageTitle: ''
+        licenceRef: null,
+        pageTitle: 'Add a licence'
       })
     })
   })

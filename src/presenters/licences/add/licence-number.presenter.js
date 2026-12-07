@@ -13,7 +13,8 @@
 export default function licenceNumberPresenter(session) {
   return {
     backLink: _backLink(session),
-    pageTitle: ''
+    licenceRef: session.licenceRef ?? null,
+    pageTitle: 'Add a licence'
   }
 }
 
