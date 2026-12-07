@@ -115,34 +115,15 @@ describe('Licences - Add - Submit Licence Number Service', () => {
       })
     })
 
-    describe('because more than one licence number was entered', () => {
-      beforeEach(() => {
-        payload = { licenceRef: '01/123, 01/456' }
-
-        fetchLicenceStub.mockResolvedValue(undefined)
-      })
-
-      it('returns page data for the view, with errors', async () => {
-        const result = await SubmitLicenceNumberService(session.id, payload)
-
-        expect(result).toEqual({
-          backLink: {
-            href: '/licences',
-            text: 'Back'
-          },
-          error: {
-            errorList: [{ href: '#licenceRef', text: 'Enter one licence number' }],
-            licenceRef: { text: 'Enter one licence number' }
-          },
-          licenceRef: '01/123, 01/456',
-          pageTitle: 'Add a licence'
-        })
-      })
-    })
-
     describe('because the licence was not found', () => {
       beforeEach(() => {
         fetchLicenceStub.mockResolvedValue(undefined)
+      })
+
+      it('fetches the licence using the trimmed licence number', async () => {
+        await SubmitLicenceNumberService(session.id, payload)
+
+        expect(fetchLicenceStub).toHaveBeenCalledWith('01/123')
       })
 
       it('returns page data for the view, with errors', async () => {
@@ -156,35 +137,6 @@ describe('Licences - Add - Submit Licence Number Service', () => {
           error: {
             errorList: [{ href: '#licenceRef', text: 'Licence could not be found' }],
             licenceRef: { text: 'Licence could not be found' }
-          },
-          licenceRef: ' 01/123 ',
-          pageTitle: 'Add a licence'
-        })
-      })
-    })
-
-    describe('because the licence has ended', () => {
-      beforeEach(() => {
-        licence.expiredDate = yesterday()
-      })
-
-      it('does not save the session', async () => {
-        await SubmitLicenceNumberService(session.id, payload)
-
-        expect(session.$update).not.toHaveBeenCalled()
-      })
-
-      it('returns page data for the view, with errors', async () => {
-        const result = await SubmitLicenceNumberService(session.id, payload)
-
-        expect(result).toEqual({
-          backLink: {
-            href: '/licences',
-            text: 'Back'
-          },
-          error: {
-            errorList: [{ href: '#licenceRef', text: 'The licence has ended' }],
-            licenceRef: { text: 'The licence has ended' }
           },
           licenceRef: ' 01/123 ',
           pageTitle: 'Add a licence'

@@ -12,7 +12,11 @@ describe('Licences - Add - Fetch Licence DAL', () => {
   let licence
 
   beforeAll(async () => {
-    licence = await LicenceHelper.add()
+    licence = await LicenceHelper.add({
+      expiredDate: new Date('2020-01-01'),
+      lapsedDate: new Date('2020-01-02'),
+      revokedDate: new Date('2020-01-03')
+    })
   })
 
   afterAll(async () => {
@@ -24,11 +28,11 @@ describe('Licences - Add - Fetch Licence DAL', () => {
       const result = await FetchLicenceDal(licence.licenceRef)
 
       expect(result).toEqual({
-        expiredDate: null,
+        expiredDate: licence.expiredDate,
         id: licence.id,
-        lapsedDate: null,
+        lapsedDate: licence.lapsedDate,
         licenceRef: licence.licenceRef,
-        revokedDate: null
+        revokedDate: licence.revokedDate
       })
     })
   })
