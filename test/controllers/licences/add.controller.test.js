@@ -16,6 +16,7 @@ import * as SubmitLicenceNumberService from '../../../src/services/licences/add/
 import * as ViewCancelService from '../../../src/services/licences/add/view-cancel.service.js'
 import * as ViewCheckService from '../../../src/services/licences/add/view-check.service.js'
 import * as ViewFaoService from '../../../src/services/licences/add/view-fao.service.js'
+import * as ViewLetterSentService from '../../../src/services/licences/add/view-letter-sent.service.js'
 import * as ViewLicenceNumberService from '../../../src/services/licences/add/view-licence-number.service.js'
 
 // For running our service
@@ -61,6 +62,27 @@ describe('Licences - Add controller', () => {
 
         expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
         expect(response.headers.location).toEqual(`/ext/licences/add/${sessionId}/licence-number`)
+      })
+    })
+  })
+
+  describe('/licences/add/letter-sent/{notificationId}', () => {
+    describe('GET', () => {
+      beforeEach(() => {
+        options = _getRequestOptions(`/licences/add/letter-sent/${generateUUID()}`)
+
+        vi.spyOn(ViewLetterSentService, 'default').mockResolvedValue({
+          address: ['Example Trading Ltd', 'ENVIRONMENT AGENCY', 'BS1 5AH'],
+          links: { addAnotherLicence: '/ext/licences/add/setup' },
+          pageTitle: 'We are sending you a letter'
+        })
+      })
+
+      it('returns the page successfully', async () => {
+        const response = await server.inject(options)
+
+        expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+        expect(response.payload).toContain('We are sending you a letter')
       })
     })
   })
