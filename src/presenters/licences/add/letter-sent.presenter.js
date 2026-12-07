@@ -23,11 +23,13 @@ export default function letterSentPresenter(notification) {
 }
 
 function _address(personalisation) {
-  return Object.keys(personalisation)
-    .filter((key) => {
-      return key.startsWith('address_line_')
-    })
-    .map((key) => {
-      return personalisation[key]
-    })
+  return [
+    personalisation.address_line_1,
+    personalisation.address_line_2,
+    personalisation.address_line_3,
+    personalisation.address_line_4,
+    personalisation.address_line_5,
+    personalisation.address_line_6,
+    personalisation.address_line_7
+  ].filter(Boolean)
 }
