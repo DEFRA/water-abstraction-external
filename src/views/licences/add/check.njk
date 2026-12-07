@@ -2,6 +2,7 @@
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "water-abstraction-engine/views/macros/new-line-array-items.njk" import newLineArrayItems %}
 
 {% block pageContent %}
   {{ govukSummaryList({
@@ -21,11 +22,11 @@
       },
       {
         key: { text: "Licence holder" },
-        value: { text: "" }
+        value: { text: licenceHolder }
       },
       {
         key: { text: "Licence address" },
-        value: { text: "" }
+        value: { html: newLineArrayItems(address) }
       },
       {
         key: { text: "Marked for the attention of" },

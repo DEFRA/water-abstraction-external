@@ -46,6 +46,8 @@ export default async function submitLicenceNumberService(sessionId, payload) {
 }
 
 async function _save(session, licence) {
+  session.address = licence.licenceVersions[0].address
+  session.licenceHolder = licence.$licenceHolder()
   session.licenceId = licence.id
   session.licenceRef = licence.licenceRef
 

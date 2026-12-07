@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
+import AddressHelper from 'water-abstraction-engine/test/helpers/address.helper.js'
 import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
 
 // Things we need to stub
@@ -15,7 +16,12 @@ describe('Licences - Add - Check Service', () => {
   let sessionData
 
   beforeEach(() => {
-    sessionData = { fao: 'Accounts department', licenceRef: '01/123' }
+    sessionData = {
+      address: AddressHelper.defaults(),
+      fao: 'Accounts department',
+      licenceHolder: 'Example Trading Ltd',
+      licenceRef: '01/123'
+    }
 
     session = SessionModelStub(sessionData)
 
@@ -31,7 +37,9 @@ describe('Licences - Add - Check Service', () => {
       const result = await ViewCheckService(session.id)
 
       expect(result).toEqual({
+        address: ['ENVIRONMENT AGENCY', 'HORIZON HOUSE', 'DEANERY ROAD', 'BRISTOL', 'BS1 5AH'],
         fao: 'Accounts department',
+        licenceHolder: 'Example Trading Ltd',
         licenceRef: '01/123',
         links: {
           cancel: `/ext/licences/add/${session.id}/cancel`,
