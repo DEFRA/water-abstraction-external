@@ -4,7 +4,13 @@
  * @module LicencesAddRoutes
  */
 
-import { setup, submitLicenceNumber, viewLicenceNumber } from '../../controllers/licences/add.controller.js'
+import {
+  setup,
+  submitFao,
+  submitLicenceNumber,
+  viewFao,
+  viewLicenceNumber
+} from '../../controllers/licences/add.controller.js'
 
 export default [
   {
@@ -21,5 +27,15 @@ export default [
     handler: submitLicenceNumber,
     method: 'POST',
     path: '/licences/add/{sessionId}/licence-number'
+  },
+  {
+    handler: viewFao,
+    method: 'GET',
+    path: '/licences/add/{sessionId}/fao'
+  },
+  {
+    handler: submitFao,
+    method: 'POST',
+    path: '/licences/add/{sessionId}/fao'
   }
 ]
