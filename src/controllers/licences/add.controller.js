@@ -12,6 +12,7 @@ import SubmitLicenceNumberService from '../../services/licences/add/submit-licen
 import ViewCancelService from '../../services/licences/add/view-cancel.service.js'
 import ViewCheckService from '../../services/licences/add/view-check.service.js'
 import ViewFaoService from '../../services/licences/add/view-fao.service.js'
+import ViewLetterSentService from '../../services/licences/add/view-letter-sent.service.js'
 import ViewLicenceNumberService from '../../services/licences/add/view-licence-number.service.js'
 
 export async function setup(_request, h) {
@@ -88,6 +89,14 @@ export async function viewFao(request, h) {
   const pageData = await ViewFaoService(sessionId)
 
   return h.view('licences/add/fao.njk', pageData)
+}
+
+export async function viewLetterSent(request, h) {
+  const { notificationId } = request.params
+
+  const pageData = await ViewLetterSentService(notificationId)
+
+  return h.view('licences/add/letter-sent.njk', pageData)
 }
 
 export async function viewLicenceNumber(request, h) {
