@@ -6,9 +6,11 @@
 
 import {
   setup,
+  submitCancel,
   submitCheck,
   submitFao,
   submitLicenceNumber,
+  viewCancel,
   viewCheck,
   viewFao,
   viewLicenceNumber
@@ -49,5 +51,15 @@ export default [
     handler: submitCheck,
     method: 'POST',
     path: '/licences/add/{sessionId}/check'
+  },
+  {
+    handler: viewCancel,
+    method: 'GET',
+    path: '/licences/add/{sessionId}/cancel'
+  },
+  {
+    handler: submitCancel,
+    method: 'POST',
+    path: '/licences/add/{sessionId}/cancel'
   }
 ]

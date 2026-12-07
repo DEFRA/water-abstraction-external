@@ -5,9 +5,11 @@
  */
 
 import InitiateSessionService from '../../services/licences/add/initiate-session.service.js'
+import SubmitCancelService from '../../services/licences/add/submit-cancel.service.js'
 import SubmitCheckService from '../../services/licences/add/submit-check.service.js'
 import SubmitFaoService from '../../services/licences/add/submit-fao.service.js'
 import SubmitLicenceNumberService from '../../services/licences/add/submit-licence-number.service.js'
+import ViewCancelService from '../../services/licences/add/view-cancel.service.js'
 import ViewCheckService from '../../services/licences/add/view-check.service.js'
 import ViewFaoService from '../../services/licences/add/view-fao.service.js'
 import ViewLicenceNumberService from '../../services/licences/add/view-licence-number.service.js'
@@ -16,6 +18,14 @@ export async function setup(_request, h) {
   const session = await InitiateSessionService()
 
   return h.redirect(`/ext/licences/add/${session.id}/licence-number`)
+}
+
+export async function submitCancel(request, h) {
+  const { sessionId } = request.params
+
+  const { redirectUrl } = await SubmitCancelService(sessionId)
+
+  return h.redirect(redirectUrl)
 }
 
 export async function submitCheck(request, h) {
@@ -54,6 +64,14 @@ export async function submitLicenceNumber(request, h) {
   }
 
   return h.redirect(pageData.redirectUrl)
+}
+
+export async function viewCancel(request, h) {
+  const { sessionId } = request.params
+
+  const pageData = await ViewCancelService(sessionId)
+
+  return h.view('licences/add/cancel.njk', pageData)
 }
 
 export async function viewCheck(request, h) {
