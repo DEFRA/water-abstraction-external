@@ -22,6 +22,13 @@ export default function letterSentPresenter(notification) {
   }
 }
 
+/**
+ * The address lines are shown exactly as they were saved to the notification and sent to Notify. This means the first
+ * lines will be the name or department the letter is marked for the attention of (if one was entered) and the licence
+ * holder, followed by the licence's address.
+ *
+ * @private
+ */
 function _address(personalisation) {
   return [
     personalisation.address_line_1,
