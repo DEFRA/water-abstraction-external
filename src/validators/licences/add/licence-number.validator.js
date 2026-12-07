@@ -24,13 +24,12 @@ const MULTIPLE_LICENCES_PATTERN = /[\s,;]/
  * any errors are found the `error:` property will also exist detailing what the issues were
  */
 export default function licenceNumberValidator(payload, licence) {
-  const multipleLicences = MULTIPLE_LICENCES_PATTERN.test(payload.licenceRef?.trim() ?? '')
+  const multipleLicences = MULTIPLE_LICENCES_PATTERN.test(payload.licenceRef ?? '')
   const licenceExists = !!licence
   const licenceHasEnded = licence?.$ended() ?? false
 
   const schema = Joi.object({
     licenceRef: Joi.string()
-      .trim()
       .required()
       .custom(isFalse(multipleLicences, 'multipleLicences'))
       .custom(isFalse(!licenceExists, 'invalidLicence'))

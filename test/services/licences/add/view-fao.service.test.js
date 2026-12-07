@@ -10,7 +10,7 @@ import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal
 // Thing under test
 import ViewFaoService from '../../../../src/services/licences/add/view-fao.service.js'
 
-describe('Licences - Add - Fao Service', () => {
+describe('Licences - Add - View Fao Service', () => {
   let session
   let sessionData
 
@@ -32,10 +32,11 @@ describe('Licences - Add - Fao Service', () => {
 
       expect(result).toEqual({
         backLink: {
-          href: '',
+          href: `/ext/licences/add/${session.id}/licence-number`,
           text: 'Back'
         },
-        pageTitle: ''
+        fao: null,
+        pageTitle: 'Tell us if you want the security code marked for someone’s attention'
       })
     })
   })

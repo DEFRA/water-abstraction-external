@@ -1,10 +1,20 @@
 {% extends 'layout.njk' %}
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
 
 {% block pageContent %}
-  <form method="post">
-    <input type="hidden" name="wrlsCrumb" value="{{wrlsCrumb}}"/>
+  <form novalidate method="post">
+    <input type="hidden" name="wrlsCrumb" value="{{ wrlsCrumb }}"/>
+
+    {{ govukInput({
+      label: { text: "Enter a name and, or department (optional)" },
+      id: "fao",
+      name: "fao",
+      value: fao,
+      classes: "govuk-!-width-one-half",
+      errorMessage: error.fao if error.fao
+    }) }}
 
     {{ govukButton({ text: "Continue", preventDoubleClick: true }) }}
   </form>

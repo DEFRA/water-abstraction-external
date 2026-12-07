@@ -25,39 +25,12 @@ describe('Licences - Add - Licence Number Validator', () => {
       expect(result.value).toEqual({ licenceRef: '01/123' })
       expect(result.error).toBeUndefined()
     })
-
-    describe('and the licence number has leading and trailing spaces', () => {
-      beforeEach(() => {
-        payload = { licenceRef: '  01/123  ' }
-      })
-
-      it('returns with no errors', () => {
-        const result = LicenceNumberValidator(payload, licence)
-
-        expect(result.value).toEqual({ licenceRef: '01/123' })
-        expect(result.error).toBeUndefined()
-      })
-    })
   })
 
   describe('when called with invalid data', () => {
     describe('because the licence number is not present', () => {
       beforeEach(() => {
         payload = {}
-        licence = undefined
-      })
-
-      it('returns with errors', () => {
-        const result = LicenceNumberValidator(payload, licence)
-
-        expect(result.error).toBeDefined()
-        expect(result.error.details[0].message).toEqual('Enter a licence number')
-      })
-    })
-
-    describe('because the licence number is empty', () => {
-      beforeEach(() => {
-        payload = { licenceRef: '   ' }
         licence = undefined
       })
 

@@ -8,29 +8,56 @@ describe('Licences - Add - Fao Validator', () => {
   let payload
 
   beforeEach(() => {
-    payload = { placeholder: '' }
+    payload = { fao: 'Accounts' }
   })
 
   describe('when called with valid data', () => {
     it('returns with no errors', () => {
       const result = FaoValidator(payload)
 
-      expect(result.value).toBeDefined()
+      expect(result.value).toEqual({ fao: 'Accounts' })
       expect(result.error).toBeUndefined()
+    })
+
+    describe('and the name or department is 32 characters long', () => {
+      beforeEach(() => {
+        payload = { fao: 'A name and department of 32 char' }
+      })
+
+      it('returns with no errors', () => {
+        const result = FaoValidator(payload)
+
+        expect(result.value).toEqual({ fao: 'A name and department of 32 char' })
+        expect(result.error).toBeUndefined()
+      })
+    })
+
+    describe('and the name or department is not present', () => {
+      beforeEach(() => {
+        payload = {}
+      })
+
+      it('returns with no errors', () => {
+        const result = FaoValidator(payload)
+
+        expect(result.value).toEqual({})
+        expect(result.error).toBeUndefined()
+      })
     })
   })
 
   describe('when called with invalid data', () => {
-    beforeEach(() => {
-      payload = {}
-    })
+    describe('because the name or department is more than 32 characters long', () => {
+      beforeEach(() => {
+        payload = { fao: 'A name and department of 33 chars' }
+      })
 
-    it('returns with errors', () => {
-      const result = FaoValidator(payload)
+      it('returns with errors', () => {
+        const result = FaoValidator(payload)
 
-      expect(result.value).toBeDefined()
-      expect(result.error).toBeDefined()
-      expect(result.error.details[0].message).toEqual('"placeholder" is required')
+        expect(result.error).toBeDefined()
+        expect(result.error.details[0].message).toEqual('Name and/or department must be 32 characters or less')
+      })
     })
   })
 })

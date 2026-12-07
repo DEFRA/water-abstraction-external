@@ -1,5 +1,5 @@
 /**
- * Orchestrates validating the data for the '' page
+ * Orchestrates validating the data for the '/licences/add/{sessionId}/fao' page
  *
  * @module SubmitFaoService
  */
@@ -11,7 +11,10 @@ import FaoPresenter from '../../../presenters/licences/add/fao.presenter.js'
 import FaoValidator from '../../../validators/licences/add/fao.validator.js'
 
 /**
- * Orchestrates validating the data for the '' page
+ * Orchestrates validating the data for the '/licences/add/{sessionId}/fao' page
+ *
+ * The legacy service uppercased the name or department before sending the security code letter. We have chosen not to,
+ * so it is saved as entered.
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
@@ -26,8 +29,12 @@ export default async function submitFaoService(sessionId, payload) {
   if (!validationResult) {
     await _save(session, payload)
 
-    return {}
+    return {
+      redirectUrl: `/ext/licences/add/${sessionId}/check`
+    }
   }
+
+  session.fao = payload.fao ?? null
 
   const pageData = FaoPresenter(session)
 
@@ -38,6 +45,8 @@ export default async function submitFaoService(sessionId, payload) {
 }
 
 async function _save(session, payload) {
+  session.fao = payload.fao ?? null
+
   return session.$update()
 }
 
