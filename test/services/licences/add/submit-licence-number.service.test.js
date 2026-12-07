@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
+import AddressHelper from 'water-abstraction-engine/test/helpers/address.helper.js'
 import LicenceModel from 'water-abstraction-engine/models/licence.model.js'
 import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
@@ -15,6 +16,7 @@ import * as FetchLicenceDal from '../../../../src/dal/licences/add/fetch-licence
 import SubmitLicenceNumberService from '../../../../src/services/licences/add/submit-licence-number.service.js'
 
 describe('Licences - Add - Submit Licence Number Service', () => {
+  let address
   let fetchLicenceStub
   let licence
   let licenceId
@@ -25,11 +27,14 @@ describe('Licences - Add - Submit Licence Number Service', () => {
   beforeEach(() => {
     licenceId = generateUUID()
 
+    address = AddressHelper.defaults()
+
     licence = LicenceModel.fromJson({
       expiredDate: null,
       id: licenceId,
       lapsedDate: null,
       licenceRef: '01/123',
+      licenceVersions: [{ address, company: { name: 'Example Trading Ltd' } }],
       revokedDate: null
     })
 
@@ -56,6 +61,8 @@ describe('Licences - Add - Submit Licence Number Service', () => {
     it('saves the licence to the session', async () => {
       await SubmitLicenceNumberService(session.id, payload)
 
+      expect(session.address).toEqual(address)
+      expect(session.licenceHolder).toEqual('Example Trading Ltd')
       expect(session.licenceId).toEqual(licenceId)
       expect(session.licenceRef).toEqual('01/123')
       expect(session.$update).toHaveBeenCalled()

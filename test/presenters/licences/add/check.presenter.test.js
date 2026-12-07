@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 // Test helpers
+import AddressHelper from 'water-abstraction-engine/test/helpers/address.helper.js'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Thing under test
@@ -14,7 +15,13 @@ describe('Licences - Add - Check Presenter', () => {
   beforeEach(() => {
     sessionId = generateUUID()
 
-    session = { fao: 'Accounts department', id: sessionId, licenceRef: '01/123' }
+    session = {
+      address: AddressHelper.defaults(),
+      fao: 'Accounts department',
+      id: sessionId,
+      licenceHolder: 'Example Trading Ltd',
+      licenceRef: '01/123'
+    }
   })
 
   describe('when called', () => {
@@ -22,7 +29,9 @@ describe('Licences - Add - Check Presenter', () => {
       const result = CheckPresenter(session)
 
       expect(result).toEqual({
+        address: ['ENVIRONMENT AGENCY', 'HORIZON HOUSE', 'DEANERY ROAD', 'BRISTOL', 'BS1 5AH'],
         fao: 'Accounts department',
+        licenceHolder: 'Example Trading Ltd',
         licenceRef: '01/123',
         links: {
           cancel: `/ext/licences/add/${sessionId}/cancel`,
