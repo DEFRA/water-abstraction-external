@@ -23,8 +23,7 @@ import LicenceNumberValidator from '../../../validators/licences/add/licence-num
 export default async function submitLicenceNumberService(sessionId, payload) {
   const session = await FetchSessionDal(sessionId)
 
-  const licenceRef = payload.licenceRef?.trim()
-  const licence = licenceRef ? await FetchLicenceDal(licenceRef) : null
+  const licence = payload.licenceRef ? await FetchLicenceDal(payload.licenceRef) : null
 
   const validationResult = _validate(payload, licence)
 

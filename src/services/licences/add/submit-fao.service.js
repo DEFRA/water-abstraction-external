@@ -24,12 +24,10 @@ import FaoValidator from '../../../validators/licences/add/fao.validator.js'
 export default async function submitFaoService(sessionId, payload) {
   const session = await FetchSessionDal(sessionId)
 
-  const fao = payload.fao?.trim()
-
-  const validationResult = _validate({ fao })
+  const validationResult = _validate(payload)
 
   if (!validationResult) {
-    await _save(session, fao)
+    await _save(session, payload)
 
     return {
       redirectUrl: `/ext/licences/add/${sessionId}/check`
@@ -46,8 +44,8 @@ export default async function submitFaoService(sessionId, payload) {
   }
 }
 
-async function _save(session, fao) {
-  session.fao = fao || null
+async function _save(session, payload) {
+  session.fao = payload.fao ?? null
 
   return session.$update()
 }

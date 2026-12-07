@@ -32,19 +32,6 @@ describe('Licences - Add - Fao Validator', () => {
       })
     })
 
-    describe('and the name or department is empty', () => {
-      beforeEach(() => {
-        payload = { fao: '' }
-      })
-
-      it('returns with no errors', () => {
-        const result = FaoValidator(payload)
-
-        expect(result.value).toEqual({ fao: '' })
-        expect(result.error).toBeUndefined()
-      })
-    })
-
     describe('and the name or department is not present', () => {
       beforeEach(() => {
         payload = {}

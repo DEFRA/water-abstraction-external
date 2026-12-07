@@ -18,7 +18,7 @@ import Joi from 'water-abstraction-engine/wrappers/joi.wrapper.js'
  */
 export default function faoValidator(payload) {
   const schema = Joi.object({
-    fao: Joi.string().allow('').max(32).messages({
+    fao: Joi.string().max(32).messages({
       'string.max': 'Name and/or department must be 32 characters or less'
     })
   })

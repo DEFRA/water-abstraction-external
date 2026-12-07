@@ -33,7 +33,7 @@ describe('Licences - Add - Submit Licence Number Service', () => {
       revokedDate: null
     })
 
-    payload = { licenceRef: ' 01/123 ' }
+    payload = { licenceRef: '01/123' }
     sessionData = {}
 
     session = SessionModelStub(sessionData)
@@ -47,7 +47,7 @@ describe('Licences - Add - Submit Licence Number Service', () => {
   })
 
   describe('when called', () => {
-    it('fetches the licence using the trimmed licence number', async () => {
+    it('fetches the licence using the licence number', async () => {
       await SubmitLicenceNumberService(session.id, payload)
 
       expect(fetchLicenceStub).toHaveBeenCalledWith('01/123')
@@ -119,7 +119,7 @@ describe('Licences - Add - Submit Licence Number Service', () => {
         fetchLicenceStub.mockResolvedValue(undefined)
       })
 
-      it('fetches the licence using the trimmed licence number', async () => {
+      it('fetches the licence using the licence number', async () => {
         await SubmitLicenceNumberService(session.id, payload)
 
         expect(fetchLicenceStub).toHaveBeenCalledWith('01/123')
@@ -137,7 +137,7 @@ describe('Licences - Add - Submit Licence Number Service', () => {
             errorList: [{ href: '#licenceRef', text: 'Licence could not be found' }],
             licenceRef: { text: 'Licence could not be found' }
           },
-          licenceRef: ' 01/123 ',
+          licenceRef: '01/123',
           pageTitle: 'Add a licence'
         })
       })

@@ -16,7 +16,7 @@ describe('Licences - Add - Submit Fao Service', () => {
   let sessionData
 
   beforeEach(() => {
-    payload = { fao: ' Accounts department ' }
+    payload = { fao: 'Accounts department' }
     sessionData = {}
 
     session = SessionModelStub(sessionData)
@@ -29,7 +29,7 @@ describe('Licences - Add - Submit Fao Service', () => {
   })
 
   describe('when called', () => {
-    it('saves the trimmed name or department to the session', async () => {
+    it('saves the name or department to the session', async () => {
       await SubmitFaoService(session.id, payload)
 
       expect(session.fao).toEqual('Accounts department')
@@ -42,41 +42,9 @@ describe('Licences - Add - Submit Fao Service', () => {
       expect(result).toEqual({ redirectUrl: `/ext/licences/add/${session.id}/check` })
     })
 
-    describe('and the name or department is 32 characters long once trimmed', () => {
-      beforeEach(() => {
-        payload = { fao: '  A name and department of 32 char  ' }
-      })
-
-      it('saves the trimmed name or department to the session', async () => {
-        await SubmitFaoService(session.id, payload)
-
-        expect(session.fao).toEqual('A name and department of 32 char')
-        expect(session.$update).toHaveBeenCalled()
-      })
-
-      it('returns the redirect URL for the "check" page', async () => {
-        const result = await SubmitFaoService(session.id, payload)
-
-        expect(result).toEqual({ redirectUrl: `/ext/licences/add/${session.id}/check` })
-      })
-    })
-
-    describe('and only spaces were entered', () => {
-      beforeEach(() => {
-        payload = { fao: '   ' }
-      })
-
-      it('saves null to the session', async () => {
-        await SubmitFaoService(session.id, payload)
-
-        expect(session.fao).toBeNull()
-        expect(session.$update).toHaveBeenCalled()
-      })
-    })
-
     describe('and nothing was entered', () => {
       beforeEach(() => {
-        payload = { fao: '' }
+        payload = {}
       })
 
       it('saves null to the session', async () => {
