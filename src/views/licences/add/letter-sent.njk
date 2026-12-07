@@ -1,0 +1,16 @@
+{% extends 'layout.njk' %}
+
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "water-abstraction-engine/views/macros/new-line-array-items.njk" import newLineArrayItems %}
+
+{% block pageContent %}
+  <p class="govuk-body">We will send a security code straight away, using first-class mail to:</p>
+
+  {{ govukInsetText({
+    html: newLineArrayItems(address)
+  }) }}
+
+  <p class="govuk-body">
+    <a class="govuk-link" href="{{ links.addAnotherLicence }}">Add another licence</a>
+  </p>
+{% endblock %}

@@ -13,6 +13,7 @@ import {
   viewCancel,
   viewCheck,
   viewFao,
+  viewLetterSent,
   viewLicenceNumber
 } from '../../controllers/licences/add.controller.js'
 
@@ -61,5 +62,10 @@ export default [
     handler: submitCancel,
     method: 'POST',
     path: '/licences/add/{sessionId}/cancel'
+  },
+  {
+    handler: viewLetterSent,
+    method: 'GET',
+    path: '/licences/add/letter-sent/{notificationId}'
   }
 ]
