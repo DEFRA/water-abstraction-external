@@ -4,10 +4,11 @@
  * @module SubmitFaoService
  */
 
-import FaoPresenter from '../../../presenters/licences/add/fao.presenter.js'
-import FaoValidator from '../../../validators/licences/add/fao.validator.js'
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
+
+import FaoPresenter from '../../../presenters/licences/add/fao.presenter.js'
+import FaoValidator from '../../../validators/licences/add/fao.validator.js'
 
 /**
  * Orchestrates validating the data for the '' page

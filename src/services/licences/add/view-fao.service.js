@@ -4,8 +4,9 @@
  * @module ViewFaoService
  */
 
-import FaoPresenter from '../../../presenters/licences/add/fao.presenter.js'
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
+
+import FaoPresenter from '../../../presenters/licences/add/fao.presenter.js'
 
 /**
  * Orchestrates fetching and presenting the data for the '' page
