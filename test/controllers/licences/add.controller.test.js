@@ -9,8 +9,10 @@ import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
 import * as InitiateSessionService from '../../../src/services/licences/add/initiate-session.service.js'
+import * as SubmitCheckService from '../../../src/services/licences/add/submit-check.service.js'
 import * as SubmitFaoService from '../../../src/services/licences/add/submit-fao.service.js'
 import * as SubmitLicenceNumberService from '../../../src/services/licences/add/submit-licence-number.service.js'
+import * as ViewCheckService from '../../../src/services/licences/add/view-check.service.js'
 import * as ViewFaoService from '../../../src/services/licences/add/view-fao.service.js'
 import * as ViewLicenceNumberService from '../../../src/services/licences/add/view-licence-number.service.js'
 
@@ -57,6 +59,43 @@ describe('Licences - Add controller', () => {
 
         expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
         expect(response.headers.location).toEqual(`/ext/licences/add/${sessionId}/licence-number`)
+      })
+    })
+  })
+
+  describe('/licences/add/{sessionId}/check', () => {
+    describe('GET', () => {
+      beforeEach(() => {
+        options = _getRequestOptions(`/licences/add/${sessionId}/check`)
+
+        vi.spyOn(ViewCheckService, 'default').mockResolvedValue({
+          backLink: { href: `/ext/licences/add/${sessionId}/fao`, text: 'Back' },
+          pageTitle: 'Check your answers'
+        })
+      })
+
+      it('returns the page successfully', async () => {
+        const response = await server.inject(options)
+
+        expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+        expect(response.payload).toContain('Check your answers')
+      })
+    })
+
+    describe('POST', () => {
+      beforeEach(() => {
+        options = postRequestOptions(`/licences/add/${sessionId}/check`, {}, ['user'])
+
+        vi.spyOn(SubmitCheckService, 'default').mockResolvedValue({
+          redirectUrl: `/ext/licences/add/${sessionId}/confirmation`
+        })
+      })
+
+      it('redirects to the next page', async () => {
+        const response = await server.inject(options)
+
+        expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
+        expect(response.headers.location).toEqual(`/ext/licences/add/${sessionId}/confirmation`)
       })
     })
   })

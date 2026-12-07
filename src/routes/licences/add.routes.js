@@ -6,8 +6,10 @@
 
 import {
   setup,
+  submitCheck,
   submitFao,
   submitLicenceNumber,
+  viewCheck,
   viewFao,
   viewLicenceNumber
 } from '../../controllers/licences/add.controller.js'
@@ -37,5 +39,15 @@ export default [
     handler: submitFao,
     method: 'POST',
     path: '/licences/add/{sessionId}/fao'
+  },
+  {
+    handler: viewCheck,
+    method: 'GET',
+    path: '/licences/add/{sessionId}/check'
+  },
+  {
+    handler: submitCheck,
+    method: 'POST',
+    path: '/licences/add/{sessionId}/check'
   }
 ]
