@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // Test helpers
 import LicenceModel from 'water-abstraction-engine/models/licence.model.js'
 import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
-import { yesterday } from 'water-abstraction-engine/test/general.js'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
