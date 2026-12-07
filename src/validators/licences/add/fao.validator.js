@@ -1,5 +1,5 @@
 /**
- * Validates data submitted for the '' page
+ * Validates data submitted for the '/licences/add/{sessionId}/fao' page
  *
  * @module FaoValidator
  */
@@ -7,7 +7,9 @@
 import Joi from 'water-abstraction-engine/wrappers/joi.wrapper.js'
 
 /**
- * Validates data submitted for the '' page
+ * Validates data submitted for the '/licences/add/{sessionId}/fao' page
+ *
+ * The name or department is optional. The legacy service limited it to 32 characters, so we do the same.
  *
  * @param {object} payload - The payload from the request to be validated
  *
@@ -16,7 +18,9 @@ import Joi from 'water-abstraction-engine/wrappers/joi.wrapper.js'
  */
 export default function faoValidator(payload) {
   const schema = Joi.object({
-    placeholder: Joi.required()
+    fao: Joi.string().allow('').max(32).messages({
+      'string.max': 'Name and/or department must be 32 characters or less'
+    })
   })
 
   return schema.validate(payload, { abortEarly: false })
