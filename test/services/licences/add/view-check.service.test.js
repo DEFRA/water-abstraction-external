@@ -15,7 +15,7 @@ describe('Licences - Add - Check Service', () => {
   let sessionData
 
   beforeEach(() => {
-    sessionData = {}
+    sessionData = { fao: 'Accounts department', licenceRef: '01/123' }
 
     session = SessionModelStub(sessionData)
 
@@ -31,12 +31,22 @@ describe('Licences - Add - Check Service', () => {
       const result = await ViewCheckService(session.id)
 
       expect(result).toEqual({
-        backLink: {
-          href: '',
-          text: 'Back'
+        fao: 'Accounts department',
+        licenceRef: '01/123',
+        links: {
+          cancel: `/ext/licences/add/${session.id}/cancel`,
+          fao: `/ext/licences/add/${session.id}/fao`,
+          licenceRef: `/ext/licences/add/${session.id}/licence-number`
         },
-        pageTitle: ''
+        pageTitle: 'Check your answers'
       })
+    })
+
+    it('sets the "checkPageVisited" flag to "true"', async () => {
+      await ViewCheckService(session.id)
+
+      expect(session.checkPageVisited).toBe(true)
+      expect(session.$update).toHaveBeenCalled()
     })
   })
 })

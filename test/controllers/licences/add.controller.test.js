@@ -107,7 +107,6 @@ describe('Licences - Add controller', () => {
         options = _getRequestOptions(`/licences/add/${sessionId}/check`)
 
         vi.spyOn(ViewCheckService, 'default').mockResolvedValue({
-          backLink: { href: `/ext/licences/add/${sessionId}/fao`, text: 'Back' },
           pageTitle: 'Check your answers'
         })
       })

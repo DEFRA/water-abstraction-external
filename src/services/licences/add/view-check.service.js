@@ -1,15 +1,16 @@
 /**
- * Orchestrates fetching and presenting the data for the '' page
+ * Orchestrates fetching and presenting the data for the '/licences/add/{sessionId}/check' page
  *
  * @module ViewCheckService
  */
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
+import { markCheckPageVisited } from 'water-abstraction-engine/lib/check-page.lib.js'
 
 import CheckPresenter from '../../../presenters/licences/add/check.presenter.js'
 
 /**
- * Orchestrates fetching and presenting the data for the '' page
+ * Orchestrates fetching and presenting the data for the '/licences/add/{sessionId}/check' page
  *
  * @param {string} sessionId - The UUID of the current session
  *
@@ -17,6 +18,8 @@ import CheckPresenter from '../../../presenters/licences/add/check.presenter.js'
  */
 export default async function viewCheckService(sessionId) {
   const session = await FetchSessionDal(sessionId)
+
+  await markCheckPageVisited(session)
 
   const pageData = CheckPresenter(session)
 
