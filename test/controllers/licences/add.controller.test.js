@@ -9,7 +9,9 @@ import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
 import * as InitiateSessionService from '../../../src/services/licences/add/initiate-session.service.js'
+import * as SubmitFaoService from '../../../src/services/licences/add/submit-fao.service.js'
 import * as SubmitLicenceNumberService from '../../../src/services/licences/add/submit-licence-number.service.js'
+import * as ViewFaoService from '../../../src/services/licences/add/view-fao.service.js'
 import * as ViewLicenceNumberService from '../../../src/services/licences/add/view-licence-number.service.js'
 
 // For running our service
@@ -55,6 +57,68 @@ describe('Licences - Add controller', () => {
 
         expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
         expect(response.headers.location).toEqual(`/ext/licences/add/${sessionId}/licence-number`)
+      })
+    })
+  })
+
+  describe('/licences/add/{sessionId}/fao', () => {
+    describe('GET', () => {
+      beforeEach(() => {
+        options = _getRequestOptions(`/licences/add/${sessionId}/fao`)
+
+        vi.spyOn(ViewFaoService, 'default').mockResolvedValue({
+          backLink: { href: `/ext/licences/add/${sessionId}/licence-number`, text: 'Back' },
+          pageTitle: 'Tell us if you want the security code marked for someone’s attention'
+        })
+      })
+
+      it('returns the page successfully', async () => {
+        const response = await server.inject(options)
+
+        expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+        expect(response.payload).toContain('Tell us if you want the security code marked for someone’s attention')
+      })
+    })
+
+    describe('POST', () => {
+      beforeEach(() => {
+        options = postRequestOptions(`/licences/add/${sessionId}/fao`, {}, ['user'])
+      })
+
+      describe('when a request is valid', () => {
+        beforeEach(() => {
+          vi.spyOn(SubmitFaoService, 'default').mockResolvedValue({
+            redirectUrl: `/ext/licences/add/${sessionId}/check`
+          })
+        })
+
+        it('redirects to the next page', async () => {
+          const response = await server.inject(options)
+
+          expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
+          expect(response.headers.location).toEqual(`/ext/licences/add/${sessionId}/check`)
+        })
+      })
+
+      describe('when a request is invalid', () => {
+        beforeEach(() => {
+          vi.spyOn(SubmitFaoService, 'default').mockResolvedValue({
+            backLink: { href: `/ext/licences/add/${sessionId}/licence-number`, text: 'Back' },
+            error: {
+              errorList: [{ href: '#fao', text: 'Error message' }],
+              fao: { text: 'Error message' }
+            },
+            pageTitle: 'Tell us if you want the security code marked for someone’s attention'
+          })
+        })
+
+        it('re-renders the page with an error message', async () => {
+          const response = await server.inject(options)
+
+          expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+          expect(response.payload).toContain('Tell us if you want the security code marked for someone’s attention')
+          expect(response.payload).toContain('There is a problem')
+        })
       })
     })
   })
