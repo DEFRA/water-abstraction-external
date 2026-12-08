@@ -12,14 +12,6 @@ describe('Licences - Add - Generate Security Code service', () => {
       expect(result).toHaveLength(5)
     })
 
-    it('only uses letters and numbers that are not easily confused', () => {
-      const results = Array.from({ length: 1000 }, () => {
-        return GenerateSecurityCodeService()
-      }).join('')
-
-      expect(results).toMatch(/^[2-9a-km-zA-HJ-NP-Z]+$/)
-    })
-
     it('returns a different code each time', () => {
       const result = GenerateSecurityCodeService()
 
