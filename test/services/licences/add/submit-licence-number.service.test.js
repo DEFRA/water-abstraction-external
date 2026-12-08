@@ -19,12 +19,14 @@ describe('Licences - Add - Submit Licence Number Service', () => {
   let address
   let fetchLicenceStub
   let licence
+  let licenceDocumentHeaderId
   let licenceId
   let payload
   let session
   let sessionData
 
   beforeEach(() => {
+    licenceDocumentHeaderId = generateUUID()
     licenceId = generateUUID()
 
     address = AddressHelper.defaults()
@@ -33,6 +35,7 @@ describe('Licences - Add - Submit Licence Number Service', () => {
       expiredDate: null,
       id: licenceId,
       lapsedDate: null,
+      licenceDocumentHeader: { id: licenceDocumentHeaderId },
       licenceRef: '01/123',
       licenceVersions: [{ address, company: { name: 'Example Trading Ltd' } }],
       revokedDate: null
@@ -62,6 +65,7 @@ describe('Licences - Add - Submit Licence Number Service', () => {
       await SubmitLicenceNumberService(session.id, payload)
 
       expect(session.address).toEqual(address)
+      expect(session.licenceDocumentHeaderId).toEqual(licenceDocumentHeaderId)
       expect(session.licenceHolder).toEqual('Example Trading Ltd')
       expect(session.licenceId).toEqual(licenceId)
       expect(session.licenceRef).toEqual('01/123')

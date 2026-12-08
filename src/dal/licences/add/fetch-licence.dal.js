@@ -1,6 +1,6 @@
 /**
  * Fetches a licence for the given licence reference with the data needed to determine if it has ended, its licence
- * holder and its address
+ * holder, its address and its licence document header
  *
  * @module FetchLicenceDal
  */
@@ -9,14 +9,16 @@ import LicenceModel from 'water-abstraction-engine/models/licence.model.js'
 
 /**
  * Fetches a licence for the given licence reference with the data needed to determine if it has ended, its licence
- * holder and its address
+ * holder, its address and its licence document header
  *
- * The licence holder and address are taken from the licence's current licence version.
+ * The licence holder and address are taken from the licence's current licence version. The licence document header is
+ * needed because user verifications are linked to it in the `crm` schema rather than the licence itself.
  *
  * @param {string} licenceRef - The licence reference to fetch
  *
  * @returns {Promise<object>} The licence with the data needed to determine if it has ended (expiredDate,
- * lapsedDate, revokedDate), plus its current licence version with the company and address
+ * lapsedDate, revokedDate), plus its current licence version with the company and address, and its licence document
+ * header ID
  */
 export default async function fetchLicenceDal(licenceRef) {
   return LicenceModel.query()
@@ -37,6 +39,10 @@ export default async function fetchLicenceDal(licenceRef) {
         'id',
         'postcode'
       ])
+    })
+    .withGraphFetched('licenceDocumentHeader')
+    .modifyGraph('licenceDocumentHeader', (licenceDocumentHeaderBuilder) => {
+      licenceDocumentHeaderBuilder.select(['id'])
     })
     .first()
 }
