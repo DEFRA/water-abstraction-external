@@ -63,15 +63,19 @@ export default function securityCodeNotificationPresenter(session, securityCode)
 function _address(address, fao, licenceHolder) {
   const addressLines = Object.values(NotifyAddressPresenter({ name: licenceHolder, ...address }))
 
-  if (fao && addressLines.length >= MAX_ADDRESS_LINES) {
-    addressLines[0] = `${fao}, ${addressLines[0]}`
-  } else if (fao) {
-    addressLines.unshift(fao)
+  let linesWithFao
+
+  if (!fao) {
+    linesWithFao = addressLines
+  } else if (addressLines.length >= MAX_ADDRESS_LINES) {
+    linesWithFao = [`${fao}, ${addressLines[0]}`, ...addressLines.slice(1)]
+  } else {
+    linesWithFao = [fao, ...addressLines]
   }
 
   const notifyAddress = {}
 
-  for (const [index, line] of addressLines.entries()) {
+  for (const [index, line] of linesWithFao.entries()) {
     notifyAddress[`address_line_${index + 1}`] = line
   }
 
