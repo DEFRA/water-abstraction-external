@@ -12,10 +12,6 @@ const MAX_ADDRESS_LINES = 7
 /**
  * Formats the data needed to create the security code letter notification for a licence being added
  *
- * The letter is addressed to the licence holder at the licence's address. If the user entered a name or department for
- * the letter to be marked for the attention of, it is added above the licence holder. As in the legacy service, if the
- * address already uses all the lines Notify allows, it is added to the start of the first line instead.
- *
  * The notification we save differs from the ones the legacy service created in a few ways.
  *
  * - `licences` - legacy saved an empty array. We do not set it at all. We deliberately do not save the licence being
@@ -23,10 +19,6 @@ const MAX_ADDRESS_LINES = 7
  * each one to be linked to a notice (event). This letter is not, so saving the licence would break that page
  * - `templateId` - legacy left this empty because it looked the template up from its `notify_templates` table when
  * sending. We save it, as the system does for the letters it sends
- * - address lines - legacy sent `address_line_1` to `address_line_6` plus a separate `postcode`. We use the
- * `NotifyAddressPresenter`, the same as the system's letters, which puts the postcode (or country) on the last line and
- * can use all 7 lines Notify allows. The address also now comes from the licence's current licence version rather than
- * the licence document header's metadata
  * - `send_after` and the status check fields - legacy's notification process set these. We leave them empty, as we do
  * for the other notifications this app creates, and leave checking the status to the system's notification status job
  *
@@ -55,6 +47,19 @@ export default function securityCodeNotificationPresenter(session, securityCode)
   }
 }
 
+/**
+ * Formats the licence holder and licence address into the address lines for the letter
+ *
+ * The letter is addressed to the licence holder at the licence's address. If the user entered an FAO, it is added above
+ * the licence holder. As in the legacy service, if the address already uses all the lines Notify allows, the FAO is
+ * added to the start of the first line instead.
+ *
+ * Legacy sent `address_line_1` to `address_line_6` plus a separate `postcode`. We use the `NotifyAddressPresenter`, the
+ * same as the system's letters, which puts the postcode (or country) on the last line and can use all 7 lines Notify
+ * allows.
+ *
+ * @private
+ */
 function _address(address, fao, licenceHolder) {
   const addressLines = Object.values(NotifyAddressPresenter({ name: licenceHolder, ...address }))
 
