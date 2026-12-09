@@ -92,7 +92,15 @@ describe('Licences - Add - Licence Number Validator', () => {
 
     describe('because the licence has already been registered', () => {
       beforeEach(() => {
-        licence.licenceDocumentHeader = { companyEntityId: generateUUID(), id: generateUUID() }
+        licence = LicenceModel.fromJson({
+          ...licence,
+          licenceDocumentHeader: {
+            id: generateUUID(),
+            licenceEntityRoles: [
+              { id: generateUUID(), licenceEntity: { id: generateUUID(), user: { id: generateUUID() } } }
+            ]
+          }
+        })
       })
 
       it('returns with errors', () => {
@@ -109,11 +117,13 @@ describe('Licences - Add - Licence Number Validator', () => {
       beforeEach(() => {
         userId = generateUUID()
 
-        licence.licenceDocumentHeader = {
-          companyEntityId: generateUUID(),
-          id: generateUUID(),
-          registeredUserId: userId
-        }
+        licence = LicenceModel.fromJson({
+          ...licence,
+          licenceDocumentHeader: {
+            id: generateUUID(),
+            licenceEntityRoles: [{ id: generateUUID(), licenceEntity: { id: generateUUID(), user: { id: userId } } }]
+          }
+        })
       })
 
       it('returns with errors', () => {

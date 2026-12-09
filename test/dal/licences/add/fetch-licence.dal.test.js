@@ -5,10 +5,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import AddressHelper from 'water-abstraction-engine/test/helpers/address.helper.js'
 import CompanyHelper from 'water-abstraction-engine/test/helpers/company.helper.js'
 import LicenceDocumentHeaderHelper from 'water-abstraction-engine/test/helpers/licence-document-header.helper.js'
+import LicenceEntityHelper from 'water-abstraction-engine/test/helpers/licence-entity.helper.js'
+import LicenceEntityRoleHelper from 'water-abstraction-engine/test/helpers/licence-entity-role.helper.js'
 import LicenceHelper from 'water-abstraction-engine/test/helpers/licence.helper.js'
 import LicenceVersionHelper from 'water-abstraction-engine/test/helpers/licence-version.helper.js'
-import UserVerificationDocumentHelper from 'water-abstraction-engine/test/helpers/user-verification-document.helper.js'
-import UserVerificationHelper from 'water-abstraction-engine/test/helpers/user-verification.helper.js'
+import UserHelper from 'water-abstraction-engine/test/helpers/user.helper.js'
 import { generateLicenceRef } from 'water-abstraction-engine/test/generators.js'
 
 // Thing under test
@@ -17,6 +18,7 @@ import FetchLicenceDal from '../../../../src/dal/licences/add/fetch-licence.dal.
 describe('Licences - Add - Fetch Licence DAL', () => {
   let address
   let company
+  let companyEntity
   let licence
   let licenceDocumentHeader
   let licenceVersion
@@ -28,7 +30,12 @@ describe('Licences - Add - Fetch Licence DAL', () => {
       revokedDate: new Date('2020-01-03')
     })
 
-    licenceDocumentHeader = await LicenceDocumentHeaderHelper.add({ licenceRef: licence.licenceRef })
+    companyEntity = await LicenceEntityHelper.add()
+
+    licenceDocumentHeader = await LicenceDocumentHeaderHelper.add({
+      companyEntityId: companyEntity.id,
+      licenceRef: licence.licenceRef
+    })
 
     address = await AddressHelper.add()
     company = await CompanyHelper.add()
@@ -45,11 +52,12 @@ describe('Licences - Add - Fetch Licence DAL', () => {
     await address.$query().delete()
     await company.$query().delete()
     await licenceDocumentHeader.$query().delete()
+    await companyEntity.$query().delete()
     await licence.$query().delete()
   })
 
   describe('when the licence exists', () => {
-    it('returns the licence with the data needed to determine if it has ended, its licence holder, address and licence document header', async () => {
+    it('returns the licence with the data needed to determine if it has ended, its licence holder, address and primary user', async () => {
       const result = await FetchLicenceDal(licence.licenceRef)
 
       expect(result).toEqual({
@@ -57,9 +65,8 @@ describe('Licences - Add - Fetch Licence DAL', () => {
         id: licence.id,
         lapsedDate: licence.lapsedDate,
         licenceDocumentHeader: {
-          companyEntityId: null,
           id: licenceDocumentHeader.id,
-          registeredUserId: null
+          licenceEntityRoles: []
         },
         licenceRef: licence.licenceRef,
         licenceVersions: [
@@ -92,37 +99,37 @@ describe('Licences - Add - Fetch Licence DAL', () => {
     })
   })
 
-  describe('when the licence has been registered', () => {
-    let unverifiedUserVerification
-    let unverifiedUserVerificationDocument
-    let verifiedUserVerification
-    let verifiedUserVerificationDocument
+  describe('when the licence has a primary user', () => {
+    let licenceEntityRole
+    let user
+    let userEntity
 
     beforeAll(async () => {
-      verifiedUserVerification = await UserVerificationHelper.add({ verifiedAt: new Date('2026-12-01') })
-      verifiedUserVerificationDocument = await UserVerificationDocumentHelper.add({
-        licenceDocumentHeaderId: licenceDocumentHeader.id,
-        userVerificationId: verifiedUserVerification.id
+      userEntity = await LicenceEntityHelper.add()
+
+      licenceEntityRole = await LicenceEntityRoleHelper.add({
+        companyEntityId: companyEntity.id,
+        licenceEntityId: userEntity.id,
+        role: 'primary_user'
       })
 
-      unverifiedUserVerification = await UserVerificationHelper.add()
-      unverifiedUserVerificationDocument = await UserVerificationDocumentHelper.add({
-        licenceDocumentHeaderId: licenceDocumentHeader.id,
-        userVerificationId: unverifiedUserVerification.id
-      })
+      user = await UserHelper.add({ licenceEntityId: userEntity.id, username: 'primary.user@example.com' })
     })
 
     afterAll(async () => {
-      await unverifiedUserVerificationDocument.$query().delete()
-      await unverifiedUserVerification.$query().delete()
-      await verifiedUserVerificationDocument.$query().delete()
-      await verifiedUserVerification.$query().delete()
+      await user.$query().delete()
+      await licenceEntityRole.$query().delete()
+      await userEntity.$query().delete()
     })
 
-    it('returns the ID of the user whose verification was verified as the registered user', async () => {
+    it('returns the primary user', async () => {
       const result = await FetchLicenceDal(licence.licenceRef)
 
-      expect(result.licenceDocumentHeader.registeredUserId).toEqual(verifiedUserVerification.userId)
+      expect(result.$primaryUser()).toEqual({
+        id: user.id,
+        userId: user.userId,
+        username: 'primary.user@example.com'
+      })
     })
   })
 

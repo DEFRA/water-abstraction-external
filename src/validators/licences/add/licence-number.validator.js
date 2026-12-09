@@ -75,12 +75,11 @@ function _multipleLicences(value, helpers) {
 
 function _registered(licence, userId) {
   return function (value, helpers) {
-    const companyEntityId = licence?.licenceDocumentHeader?.companyEntityId
-    const registeredUserId = licence?.licenceDocumentHeader?.registeredUserId
+    const primaryUser = licence?.$primaryUser()
 
-    if (!companyEntityId) {
+    if (!primaryUser) {
       return value
-    } else if (registeredUserId && registeredUserId === userId) {
+    } else if (primaryUser.id === userId) {
       return helpers.error('licenceRegisteredToUser')
     } else {
       return helpers.error('licenceRegistered')
