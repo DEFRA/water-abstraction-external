@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 // Test helpers
 import LicenceModel from 'water-abstraction-engine/models/licence.model.js'
 import { yesterday } from 'water-abstraction-engine/test/general.js'
+import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Thing under test
 import LicenceNumberValidator from '../../../../src/validators/licences/add/licence-number.validator.js'
@@ -86,6 +87,19 @@ describe('Licences - Add - Licence Number Validator', () => {
 
         expect(result.error).toBeDefined()
         expect(result.error.details[0].message).toEqual('The licence has ended')
+      })
+    })
+
+    describe('because the licence has already been registered', () => {
+      beforeEach(() => {
+        licence.licenceDocumentHeader = { companyEntityId: generateUUID(), id: generateUUID() }
+      })
+
+      it('returns with errors', () => {
+        const result = LicenceNumberValidator(payload, licence)
+
+        expect(result.error).toBeDefined()
+        expect(result.error.details[0].message).toEqual('The licence has already been registered')
       })
     })
   })
