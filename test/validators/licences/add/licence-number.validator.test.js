@@ -92,7 +92,15 @@ describe('Licences - Add - Licence Number Validator', () => {
 
     describe('because the licence has already been registered', () => {
       beforeEach(() => {
-        licence.licenceDocumentHeader = { companyEntityId: generateUUID(), id: generateUUID() }
+        licence = LicenceModel.fromJson({
+          ...licence,
+          licenceDocumentHeader: {
+            id: generateUUID(),
+            licenceEntityRoles: [
+              { id: generateUUID(), licenceEntity: { id: generateUUID(), user: { id: generateUUID() } } }
+            ]
+          }
+        })
       })
 
       it('returns with errors', () => {
@@ -100,6 +108,30 @@ describe('Licences - Add - Licence Number Validator', () => {
 
         expect(result.error).toBeDefined()
         expect(result.error.details[0].message).toEqual('The licence has already been registered')
+      })
+    })
+
+    describe('because the licence has already been registered to the user', () => {
+      let userId
+
+      beforeEach(() => {
+        userId = generateUUID()
+
+        licence = LicenceModel.fromJson({
+          ...licence,
+          licenceDocumentHeader: {
+            id: generateUUID(),
+            licenceEntityRoles: [{ id: generateUUID(), licenceEntity: { id: generateUUID(), user: { id: userId } } }]
+          }
+        })
+      })
+
+      it('returns with errors', () => {
+        const result = LicenceNumberValidator(payload, licence, userId)
+
+        expect(result.error).toBeDefined()
+        expect(result.error.details).toHaveLength(1)
+        expect(result.error.details[0].message).toEqual('The licence is already registered to your account')
       })
     })
   })

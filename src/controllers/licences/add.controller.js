@@ -58,7 +58,7 @@ export async function submitLicenceNumber(request, h) {
     params: { sessionId }
   } = request
 
-  const pageData = await SubmitLicenceNumberService(sessionId, payload)
+  const pageData = await SubmitLicenceNumberService(sessionId, payload, request.auth)
 
   if (pageData.error) {
     return h.view('licences/add/licence-number.njk', pageData)

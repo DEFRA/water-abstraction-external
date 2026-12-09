@@ -17,15 +17,18 @@ import LicenceNumberValidator from '../../../validators/licences/add/licence-num
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
+ * @param {object} auth - The auth object taken from `request.auth` containing user details
  *
  * @returns {Promise<object>} The data formatted for the view template
  */
-export default async function submitLicenceNumberService(sessionId, payload) {
+export default async function submitLicenceNumberService(sessionId, payload, auth) {
   const session = await FetchSessionDal(sessionId)
+
+  const { id: userId } = auth.credentials.user
 
   const licence = payload.licenceRef ? await FetchLicenceDal(payload.licenceRef) : null
 
-  const validationResult = _validate(payload, licence)
+  const validationResult = _validate(payload, licence, userId)
 
   if (!validationResult) {
     await _save(session, licence)
@@ -55,8 +58,8 @@ async function _save(session, licence) {
   return session.$update()
 }
 
-function _validate(payload, licence) {
-  const validationResult = LicenceNumberValidator(payload, licence)
+function _validate(payload, licence, userId) {
+  const validationResult = LicenceNumberValidator(payload, licence, userId)
 
   return formatValidationResult(validationResult)
 }
