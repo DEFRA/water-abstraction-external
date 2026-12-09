@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 // Test helpers
 import AddressHelper from 'water-abstraction-engine/test/helpers/address.helper.js'
 import CompanyHelper from 'water-abstraction-engine/test/helpers/company.helper.js'
+import LicenceDocumentHeaderHelper from 'water-abstraction-engine/test/helpers/licence-document-header.helper.js'
 import LicenceHelper from 'water-abstraction-engine/test/helpers/licence.helper.js'
 import LicenceVersionHelper from 'water-abstraction-engine/test/helpers/licence-version.helper.js'
 import { generateLicenceRef } from 'water-abstraction-engine/test/generators.js'
@@ -15,6 +16,7 @@ describe('Licences - Add - Fetch Licence DAL', () => {
   let address
   let company
   let licence
+  let licenceDocumentHeader
   let licenceVersion
 
   beforeAll(async () => {
@@ -23,6 +25,8 @@ describe('Licences - Add - Fetch Licence DAL', () => {
       lapsedDate: new Date('2020-01-02'),
       revokedDate: new Date('2020-01-03')
     })
+
+    licenceDocumentHeader = await LicenceDocumentHeaderHelper.add({ licenceRef: licence.licenceRef })
 
     address = await AddressHelper.add()
     company = await CompanyHelper.add()
@@ -38,17 +42,21 @@ describe('Licences - Add - Fetch Licence DAL', () => {
     await licenceVersion.$query().delete()
     await address.$query().delete()
     await company.$query().delete()
+    await licenceDocumentHeader.$query().delete()
     await licence.$query().delete()
   })
 
   describe('when the licence exists', () => {
-    it('returns the licence with the data needed to determine if it has ended, its licence holder and address', async () => {
+    it('returns the licence with the data needed to determine if it has ended, its licence holder, address and licence document header', async () => {
       const result = await FetchLicenceDal(licence.licenceRef)
 
       expect(result).toEqual({
         expiredDate: licence.expiredDate,
         id: licence.id,
         lapsedDate: licence.lapsedDate,
+        licenceDocumentHeader: {
+          id: licenceDocumentHeader.id
+        },
         licenceRef: licence.licenceRef,
         licenceVersions: [
           {

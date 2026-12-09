@@ -32,7 +32,7 @@ export async function submitCancel(request, h) {
 export async function submitCheck(request, h) {
   const { sessionId } = request.params
 
-  const pageData = await SubmitCheckService(sessionId)
+  const pageData = await SubmitCheckService(sessionId, request.auth)
 
   return h.redirect(pageData.redirectUrl)
 }

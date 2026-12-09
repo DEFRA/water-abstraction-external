@@ -11,9 +11,12 @@ import SecurityCodeNotificationPresenter from '../../../../src/presenters/licenc
 const { domains } = ServerConfig
 
 describe('Licences - Add - Security Code Notification Presenter', () => {
+  let securityCode
   let session
 
   beforeEach(() => {
+    securityCode = 'AB3cd'
+
     session = {
       address: AddressHelper.defaults(),
       fao: null,
@@ -24,13 +27,13 @@ describe('Licences - Add - Security Code Notification Presenter', () => {
 
   describe('when called', () => {
     it('returns the data needed to create the notification', () => {
-      const result = SecurityCodeNotificationPresenter(session)
+      const result = SecurityCodeNotificationPresenter(session, securityCode)
 
       expect(result).toEqual({
         messageRef: 'security_code_letter',
         messageType: 'letter',
         personalisation: {
-          accesscode: 'ABC12',
+          accesscode: 'AB3cd',
           address_line_1: 'Example Trading Ltd',
           address_line_2: 'ENVIRONMENT AGENCY',
           address_line_3: 'HORIZON HOUSE',
@@ -55,7 +58,7 @@ describe('Licences - Add - Security Code Notification Presenter', () => {
 
       describe('and the address does not use all 7 lines', () => {
         it('adds the name or department above the licence holder', () => {
-          const result = SecurityCodeNotificationPresenter(session)
+          const result = SecurityCodeNotificationPresenter(session, securityCode)
 
           expect(result.personalisation).toEqual(
             expect.objectContaining({
@@ -77,7 +80,7 @@ describe('Licences - Add - Security Code Notification Presenter', () => {
         })
 
         it('adds the name or department to the start of the first line', () => {
-          const result = SecurityCodeNotificationPresenter(session)
+          const result = SecurityCodeNotificationPresenter(session, securityCode)
 
           expect(result.personalisation).toEqual(
             expect.objectContaining({
@@ -96,7 +99,7 @@ describe('Licences - Add - Security Code Notification Presenter', () => {
 
     describe('when a name or department has not been entered', () => {
       it('starts the address with the licence holder', () => {
-        const result = SecurityCodeNotificationPresenter(session)
+        const result = SecurityCodeNotificationPresenter(session, securityCode)
 
         expect(result.personalisation.address_line_1).toEqual('Example Trading Ltd')
       })

@@ -7,8 +7,6 @@ import NotifyAddressPresenter from 'water-abstraction-engine/presenters/notices/
 import ServerConfig from 'water-abstraction-engine/config/server.config.js'
 import { NOTIFY_TEMPLATES } from 'water-abstraction-engine/lib/notify-templates.lib.js'
 
-// TODO: Replace with the code from the user verification once we create it
-const ACCESS_CODE = 'ABC12'
 const MAX_ADDRESS_LINES = 7
 
 /**
@@ -35,10 +33,11 @@ const MAX_ADDRESS_LINES = 7
  * We still set `recipient` to 'n/a', which is what legacy saved for its letters.
  *
  * @param {module:SessionModel} session - The session instance
+ * @param {string} securityCode - The security code to send to the user in the letter
  *
  * @returns {object} The data needed to create the notification
  */
-export default function securityCodeNotificationPresenter(session) {
+export default function securityCodeNotificationPresenter(session, securityCode) {
   const { address, fao, licenceHolder, licenceRef } = session
 
   return {
@@ -46,7 +45,7 @@ export default function securityCodeNotificationPresenter(session) {
     messageType: 'letter',
     personalisation: {
       ..._address(address, fao, licenceHolder),
-      accesscode: ACCESS_CODE,
+      accesscode: securityCode,
       licence_ref: licenceRef,
       licenceholder: licenceHolder,
       siteaddress: ServerConfig.domains.external

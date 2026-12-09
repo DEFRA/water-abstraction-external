@@ -10,6 +10,8 @@ import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 // Things we need to stub
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import * as CreateNotificationDal from '../../../../src/dal/notifications/create-notification.dal.js'
+import * as CreateUserVerificationDal from '../../../../src/dal/licences/add/create-user-verification.dal.js'
+import * as GenerateSecurityCodeService from '../../../../src/services/licences/add/generate-security-code.service.js'
 import * as SendSecurityCodeLetterService from '../../../../src/services/licences/add/send-security-code-letter.service.js'
 
 // Thing under test
@@ -17,27 +19,36 @@ import SubmitCheckService from '../../../../src/services/licences/add/submit-che
 
 const { domains } = ServerConfig
 
-describe('Licences - Add - Submit Check Service', () => {
+describe('Licences - Add - Submit Check service', () => {
+  let auth
   let createNotificationStub
+  let createUserVerificationStub
+  let licenceDocumentHeaderId
   let notification
   let sendSecurityCodeLetterStub
   let session
-  let sessionData
+  let userId
 
   beforeEach(() => {
+    licenceDocumentHeaderId = generateUUID()
     notification = { id: generateUUID() }
+    userId = generateUUID()
 
-    sessionData = {
+    auth = { credentials: { user: { id: userId } } }
+
+    session = SessionModelStub({
       address: AddressHelper.defaults(),
       fao: null,
+      licenceDocumentHeaderId,
       licenceHolder: 'Example Trading Ltd',
       licenceRef: '01/123'
-    }
+    })
 
-    session = SessionModelStub(sessionData)
+    vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
+    vi.spyOn(GenerateSecurityCodeService, 'default').mockReturnValue('AB3cd')
 
     createNotificationStub = vi.spyOn(CreateNotificationDal, 'default').mockResolvedValue(notification)
-    vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
+    createUserVerificationStub = vi.spyOn(CreateUserVerificationDal, 'default').mockResolvedValue()
     sendSecurityCodeLetterStub = vi.spyOn(SendSecurityCodeLetterService, 'default').mockResolvedValue()
   })
 
@@ -46,14 +57,20 @@ describe('Licences - Add - Submit Check Service', () => {
   })
 
   describe('when called', () => {
+    it('creates the user verification with a new security code', async () => {
+      await SubmitCheckService(session.id, auth)
+
+      expect(createUserVerificationStub).toHaveBeenCalledWith(userId, licenceDocumentHeaderId, 'AB3cd')
+    })
+
     it('creates the security code letter notification and sends the letter', async () => {
-      await SubmitCheckService(session.id)
+      await SubmitCheckService(session.id, auth)
 
       expect(createNotificationStub).toHaveBeenCalledWith({
         messageRef: 'security_code_letter',
         messageType: 'letter',
         personalisation: {
-          accesscode: 'ABC12',
+          accesscode: 'AB3cd',
           address_line_1: 'Example Trading Ltd',
           address_line_2: 'ENVIRONMENT AGENCY',
           address_line_3: 'HORIZON HOUSE',
@@ -71,7 +88,7 @@ describe('Licences - Add - Submit Check Service', () => {
     })
 
     it('returns the redirect URL for the "letter sent" page for the notification', async () => {
-      const result = await SubmitCheckService(session.id)
+      const result = await SubmitCheckService(session.id, auth)
 
       expect(result).toEqual({ redirectUrl: `/ext/licences/add/letter-sent/${notification.id}` })
     })
