@@ -55,6 +55,7 @@ describe('Licences - Add - Fetch Licence DAL', () => {
         id: licence.id,
         lapsedDate: licence.lapsedDate,
         licenceDocumentHeader: {
+          companyEntityId: null,
           id: licenceDocumentHeader.id
         },
         licenceRef: licence.licenceRef,
