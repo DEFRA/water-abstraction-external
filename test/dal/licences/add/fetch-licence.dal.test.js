@@ -7,6 +7,8 @@ import CompanyHelper from 'water-abstraction-engine/test/helpers/company.helper.
 import LicenceDocumentHeaderHelper from 'water-abstraction-engine/test/helpers/licence-document-header.helper.js'
 import LicenceHelper from 'water-abstraction-engine/test/helpers/licence.helper.js'
 import LicenceVersionHelper from 'water-abstraction-engine/test/helpers/licence-version.helper.js'
+import UserVerificationDocumentHelper from 'water-abstraction-engine/test/helpers/user-verification-document.helper.js'
+import UserVerificationHelper from 'water-abstraction-engine/test/helpers/user-verification.helper.js'
 import { generateLicenceRef } from 'water-abstraction-engine/test/generators.js'
 
 // Thing under test
@@ -56,7 +58,8 @@ describe('Licences - Add - Fetch Licence DAL', () => {
         lapsedDate: licence.lapsedDate,
         licenceDocumentHeader: {
           companyEntityId: null,
-          id: licenceDocumentHeader.id
+          id: licenceDocumentHeader.id,
+          registeredUserId: null
         },
         licenceRef: licence.licenceRef,
         licenceVersions: [
@@ -86,6 +89,40 @@ describe('Licences - Add - Fetch Licence DAL', () => {
         ],
         revokedDate: licence.revokedDate
       })
+    })
+  })
+
+  describe('when the licence has been registered', () => {
+    let unverifiedUserVerification
+    let unverifiedUserVerificationDocument
+    let verifiedUserVerification
+    let verifiedUserVerificationDocument
+
+    beforeAll(async () => {
+      verifiedUserVerification = await UserVerificationHelper.add({ verifiedAt: new Date('2026-12-01') })
+      verifiedUserVerificationDocument = await UserVerificationDocumentHelper.add({
+        licenceDocumentHeaderId: licenceDocumentHeader.id,
+        userVerificationId: verifiedUserVerification.id
+      })
+
+      unverifiedUserVerification = await UserVerificationHelper.add()
+      unverifiedUserVerificationDocument = await UserVerificationDocumentHelper.add({
+        licenceDocumentHeaderId: licenceDocumentHeader.id,
+        userVerificationId: unverifiedUserVerification.id
+      })
+    })
+
+    afterAll(async () => {
+      await unverifiedUserVerificationDocument.$query().delete()
+      await unverifiedUserVerification.$query().delete()
+      await verifiedUserVerificationDocument.$query().delete()
+      await verifiedUserVerification.$query().delete()
+    })
+
+    it('returns the ID of the user whose verification was verified as the registered user', async () => {
+      const result = await FetchLicenceDal(licence.licenceRef)
+
+      expect(result.licenceDocumentHeader.registeredUserId).toEqual(verifiedUserVerification.userId)
     })
   })
 

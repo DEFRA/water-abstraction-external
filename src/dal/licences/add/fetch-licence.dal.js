@@ -6,6 +6,7 @@
  */
 
 import LicenceModel from 'water-abstraction-engine/models/licence.model.js'
+import UserVerificationModel from 'water-abstraction-engine/models/user-verification.model.js'
 
 /**
  * Fetches a licence for the given licence reference with the data needed to determine if it has ended or is already
@@ -13,13 +14,14 @@ import LicenceModel from 'water-abstraction-engine/models/licence.model.js'
  *
  * The licence holder and address are taken from the licence's current licence version. The licence document header is
  * needed because user verifications are linked to it in the `crm` schema rather than the licence itself. If its
- * `companyEntityId` is set the licence has already been registered to a company.
+ * `companyEntityId` is set the licence has already been registered to a company, and `registeredUserId` is the ID of
+ * the user whose verification was verified to register it.
  *
  * @param {string} licenceRef - The licence reference to fetch
  *
  * @returns {Promise<object>} The licence with the data needed to determine if it has ended (expiredDate,
  * lapsedDate, revokedDate), plus its current licence version with the company and address, and its licence document
- * header ID and company entity ID
+ * header ID, company entity ID and registered user ID
  */
 export default async function fetchLicenceDal(licenceRef) {
   return LicenceModel.query()
@@ -43,7 +45,18 @@ export default async function fetchLicenceDal(licenceRef) {
     })
     .withGraphFetched('licenceDocumentHeader')
     .modifyGraph('licenceDocumentHeader', (licenceDocumentHeaderBuilder) => {
-      licenceDocumentHeaderBuilder.select(['companyEntityId', 'id'])
+      licenceDocumentHeaderBuilder.select(['companyEntityId', 'id', _registeredUserId()])
     })
     .first()
+}
+
+function _registeredUserId() {
+  return UserVerificationModel.query()
+    .select('userVerifications.userId')
+    .innerJoin('userVerificationDocuments', 'userVerificationDocuments.userVerificationId', 'userVerifications.id')
+    .whereColumn('userVerificationDocuments.licenceDocumentHeaderId', 'licenceDocumentHeaders.id')
+    .whereNotNull('userVerifications.verifiedAt')
+    .orderBy('userVerifications.verifiedAt', 'desc')
+    .limit(1)
+    .as('registeredUserId')
 }
