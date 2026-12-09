@@ -5,6 +5,7 @@
  * @module SubmitCheckService
  */
 
+import DeleteSessionDal from 'water-abstraction-engine/dal/delete-session.dal.js'
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 import CreateNotificationDal from '../../../dal/notifications/create-notification.dal.js'
@@ -42,6 +43,8 @@ export default async function submitCheckService(sessionId, auth) {
   const notification = await CreateNotificationDal(notificationData)
 
   SendSecurityCodeLetterService(notification)
+
+  await DeleteSessionDal(sessionId)
 
   return {
     redirectUrl: `/ext/licences/add/letter-sent/${notification.id}`

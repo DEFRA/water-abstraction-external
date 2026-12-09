@@ -8,6 +8,7 @@ import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.j
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
+import * as DeleteSessionDal from 'water-abstraction-engine/dal/delete-session.dal.js'
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import * as CreateNotificationDal from '../../../../src/dal/notifications/create-notification.dal.js'
 import * as CreateUserVerificationDal from '../../../../src/dal/licences/add/create-user-verification.dal.js'
@@ -23,6 +24,7 @@ describe('Licences - Add - Submit Check service', () => {
   let auth
   let createNotificationStub
   let createUserVerificationStub
+  let deleteSessionStub
   let licenceDocumentHeaderId
   let notification
   let sendSecurityCodeLetterStub
@@ -49,6 +51,7 @@ describe('Licences - Add - Submit Check service', () => {
 
     createNotificationStub = vi.spyOn(CreateNotificationDal, 'default').mockResolvedValue(notification)
     createUserVerificationStub = vi.spyOn(CreateUserVerificationDal, 'default').mockResolvedValue()
+    deleteSessionStub = vi.spyOn(DeleteSessionDal, 'default').mockResolvedValue()
     sendSecurityCodeLetterStub = vi.spyOn(SendSecurityCodeLetterService, 'default').mockResolvedValue()
   })
 
@@ -85,6 +88,12 @@ describe('Licences - Add - Submit Check service', () => {
         templateId: '922099a9-c4df-4bb7-897a-6326974ebb07'
       })
       expect(sendSecurityCodeLetterStub).toHaveBeenCalledWith(notification)
+    })
+
+    it('clears the session', async () => {
+      await SubmitCheckService(session.id, auth)
+
+      expect(deleteSessionStub).toHaveBeenCalledWith(session.id)
     })
 
     it('returns the redirect URL for the "letter sent" page for the notification', async () => {
