@@ -59,5 +59,18 @@ describe('Licences - Add - Fao Validator', () => {
         expect(result.error.details[0].message).toEqual('Name and/or department must be 32 characters or less')
       })
     })
+
+    describe('because the name or department starts with an invalid character', () => {
+      beforeEach(() => {
+        payload = { fao: '@ Accounting Department' }
+      })
+
+      it('returns with errors', () => {
+        const result = FaoValidator(payload)
+
+        expect(result.error).toBeDefined()
+        expect(result.error.details[0].message).toEqual('Name and/or department cannot start with a special character')
+      })
+    })
   })
 })
