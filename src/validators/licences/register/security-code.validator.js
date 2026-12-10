@@ -7,6 +7,7 @@
 import Joi from 'water-abstraction-engine/wrappers/joi.wrapper.js'
 
 const CHECK_SECURITY_CODE_ERROR = 'Check the number you have entered is correct'
+const SECURITY_CODE_LENGTH = 5
 
 /**
  * Validates data submitted for the '/licences/register/security-code' page
@@ -20,7 +21,7 @@ const CHECK_SECURITY_CODE_ERROR = 'Check the number you have entered is correct'
  */
 export default function securityCodeValidator(payload) {
   const schema = Joi.object({
-    securityCode: Joi.string().required().length(5).messages({
+    securityCode: Joi.string().required().length(SECURITY_CODE_LENGTH).messages({
       'any.required': CHECK_SECURITY_CODE_ERROR,
       'string.empty': CHECK_SECURITY_CODE_ERROR,
       'string.length': CHECK_SECURITY_CODE_ERROR
