@@ -77,8 +77,8 @@ describe('Licences - Register controller', () => {
         beforeEach(() => {
           vi.spyOn(SubmitSecurityCodeService, 'default').mockResolvedValue({
             error: {
-              errorList: [{ href: '#securityCode', text: 'Enter your security code' }],
-              securityCode: { text: 'Enter your security code' }
+              errorList: [{ href: '#securityCode', text: 'Check the number you have entered is correct' }],
+              securityCode: { text: 'Check the number you have entered is correct' }
             },
             pageTitle: 'Enter your security code'
           })

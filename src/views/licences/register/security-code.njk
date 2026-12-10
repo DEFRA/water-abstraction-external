@@ -1,11 +1,38 @@
 {% extends 'layout.njk' %}
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
 
 {% block pageContent %}
-  <form method="post">
-    <input type="hidden" name="wrlsCrumb" value="{{wrlsCrumb}}"/>
+  <form novalidate method="post">
+    <input type="hidden" name="wrlsCrumb" value="{{ wrlsCrumb }}"/>
+
+    {{ govukInput({
+      label: { text: "Security code" },
+      hint: { text: "We sent this by post to the registered address" },
+      id: "securityCode",
+      name: "securityCode",
+      value: securityCode,
+      attributes: { maxlength: 5 },
+      classes: "govuk-!-width-one-half",
+      errorMessage: error.securityCode if error.securityCode
+    }) }}
 
     {{ govukButton({ text: "Continue", preventDoubleClick: true }) }}
   </form>
+
+  {% set notReceivedHtml %}
+    <p>We will send a security code to you straight away, using first-class mail.</p>
+    <p>If it has not arrived after that time, contact us to request a new code.</p>
+    <p>Email: <a class="govuk-link" href="mailto:enquiries@environment-agency.gov.uk">enquiries@environment-agency.gov.uk</a></p>
+    <p>Telephone: <a class="govuk-link" href="tel:03708506506">03708 506 506</a></p>
+    <p>Telephone from outside the UK: <a class="govuk-link" href="tel:+441142825312">+44 114 282 5312</a></p>
+    <p>You can call us from 8am to 6pm, Monday to Friday.</p>
+  {% endset %}
+
+  {{ govukDetails({
+    summaryText: "Not received your code?",
+    html: notReceivedHtml
+  }) }}
 {% endblock %}
