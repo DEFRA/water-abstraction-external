@@ -1,13 +1,17 @@
 /**
- * Validates data submitted for the '' page
+ * Validates data submitted for the '/licences/register/security-code' page
  *
  * @module SecurityCodeValidator
  */
 
 import Joi from 'water-abstraction-engine/wrappers/joi.wrapper.js'
 
+const CHECK_SECURITY_CODE_ERROR = 'Check the number you have entered is correct'
+
 /**
- * Validates data submitted for the '' page
+ * Validates data submitted for the '/licences/register/security-code' page
+ *
+ * The legacy service showed the same error whatever was wrong with the security code, so we do the same.
  *
  * @param {object} payload - The payload from the request to be validated
  *
@@ -16,7 +20,11 @@ import Joi from 'water-abstraction-engine/wrappers/joi.wrapper.js'
  */
 export default function securityCodeValidator(payload) {
   const schema = Joi.object({
-    placeholder: Joi.required()
+    securityCode: Joi.string().required().length(5).messages({
+      'any.required': CHECK_SECURITY_CODE_ERROR,
+      'string.empty': CHECK_SECURITY_CODE_ERROR,
+      'string.length': CHECK_SECURITY_CODE_ERROR
+    })
   })
 
   return schema.validate(payload, { abortEarly: false })
