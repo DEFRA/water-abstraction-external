@@ -33,7 +33,6 @@
     "postinstall": "npm run build"
   },
   "dependencies": {
-    "dotenv": "^17.4.2",
     "sass": "^1.101.3",
     "water-abstraction-engine": "github:DEFRA/water-abstraction-engine#main"
   },
