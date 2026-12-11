@@ -6,7 +6,7 @@
 
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
-import FetchUserVerificationsDal from '../../../dal/licences/register/fetch-user-verifications.dal.js'
+import FetchUserVerificationService from './fetch-user-verification.service.js'
 import SecurityCodePresenter from '../../../presenters/licences/register/security-code.presenter.js'
 import SecurityCodeValidator from '../../../validators/licences/register/security-code.validator.js'
 import VerifyUserVerificationDal from '../../../dal/licences/register/verify-user-verification.dal.js'
@@ -43,25 +43,7 @@ async function _fetchUserVerification(user, securityCode) {
     return null
   }
 
-  const userVerifications = await FetchUserVerificationsDal(securityCode)
-
-  return userVerifications.find((userVerification) => {
-    return _belongsToUser(userVerification, user)
-  })
-}
-
-/**
- * User verifications created by this service are linked to the user by `userId`. Legacy ones have no `userId`, and are
- * instead linked to the user's licence entity.
- *
- * @private
- */
-function _belongsToUser(userVerification, user) {
-  if (userVerification.userId) {
-    return userVerification.userId === user.id
-  }
-
-  return userVerification.licenceEntityId === user.licenceEntityId
+  return FetchUserVerificationService(user, securityCode)
 }
 
 function _validate(payload, userVerification) {

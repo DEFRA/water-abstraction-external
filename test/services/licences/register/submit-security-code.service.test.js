@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
-import * as FetchUserVerificationsDal from '../../../../src/dal/licences/register/fetch-user-verifications.dal.js'
+import * as FetchUserVerificationService from '../../../../src/services/licences/register/fetch-user-verification.service.js'
 import * as VerifyUserVerificationDal from '../../../../src/dal/licences/register/verify-user-verification.dal.js'
 
 // Thing under test
@@ -14,24 +14,23 @@ import SubmitSecurityCodeService from '../../../../src/services/licences/registe
 describe('Licences - Register - Submit Security Code Service', () => {
   let auth
   let companyEntityId
-  let fetchUserVerificationsStub
-  let licenceEntityId
+  let fetchUserVerificationStub
   let payload
-  let userId
+  let user
   let userVerificationId
   let verifyUserVerificationStub
 
   beforeEach(() => {
     companyEntityId = generateUUID()
-    licenceEntityId = generateUUID()
-    userId = generateUUID()
     userVerificationId = generateUUID()
 
-    auth = { credentials: { user: { id: userId, licenceEntityId } } }
+    user = { id: generateUUID(), licenceEntityId: generateUUID() }
 
-    fetchUserVerificationsStub = vi
-      .spyOn(FetchUserVerificationsDal, 'default')
-      .mockResolvedValue([{ companyEntityId, id: userVerificationId, licenceEntityId, userId: null }])
+    auth = { credentials: { user } }
+
+    fetchUserVerificationStub = vi
+      .spyOn(FetchUserVerificationService, 'default')
+      .mockResolvedValue({ companyEntityId, id: userVerificationId })
     verifyUserVerificationStub = vi.spyOn(VerifyUserVerificationDal, 'default').mockResolvedValue()
   })
 
@@ -44,10 +43,10 @@ describe('Licences - Register - Submit Security Code Service', () => {
       payload = { securityCode: 'aB3xK' }
     })
 
-    it('fetches the user verifications for the security code', async () => {
+    it('fetches the user verification for the security code', async () => {
       await SubmitSecurityCodeService(payload, auth)
 
-      expect(fetchUserVerificationsStub).toHaveBeenCalledWith('aB3xK')
+      expect(fetchUserVerificationStub).toHaveBeenCalledWith(user, 'aB3xK')
     })
 
     it('verifies the user verification', async () => {
@@ -63,47 +62,11 @@ describe('Licences - Register - Submit Security Code Service', () => {
     })
   })
 
-  describe('when the user verification has the user ID', () => {
+  describe('when there is no user verification for the security code', () => {
     beforeEach(() => {
       payload = { securityCode: 'aB3xK' }
 
-      fetchUserVerificationsStub.mockResolvedValue([
-        { companyEntityId, id: userVerificationId, licenceEntityId: generateUUID(), userId }
-      ])
-    })
-
-    it('verifies the user verification', async () => {
-      await SubmitSecurityCodeService(payload, auth)
-
-      expect(verifyUserVerificationStub).toHaveBeenCalledWith(userVerificationId, companyEntityId)
-    })
-  })
-
-  describe('when there is a user verification with the user ID and a legacy one for the user', () => {
-    beforeEach(() => {
-      payload = { securityCode: 'aB3xK' }
-
-      fetchUserVerificationsStub.mockResolvedValue([
-        { companyEntityId, id: userVerificationId, licenceEntityId, userId },
-        { companyEntityId: generateUUID(), id: generateUUID(), licenceEntityId, userId: null }
-      ])
-    })
-
-    it('verifies the user verification with the user ID', async () => {
-      await SubmitSecurityCodeService(payload, auth)
-
-      expect(verifyUserVerificationStub).toHaveBeenCalledWith(userVerificationId, companyEntityId)
-    })
-  })
-
-  describe('when the user verifications for the security code belong to other users', () => {
-    beforeEach(() => {
-      payload = { securityCode: 'aB3xK' }
-
-      fetchUserVerificationsStub.mockResolvedValue([
-        { companyEntityId, id: generateUUID(), licenceEntityId, userId: generateUUID() },
-        { companyEntityId, id: generateUUID(), licenceEntityId: generateUUID(), userId: null }
-      ])
+      fetchUserVerificationStub.mockResolvedValue(undefined)
     })
 
     it('does not verify a user verification', async () => {
