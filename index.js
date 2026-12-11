@@ -4,7 +4,9 @@
  * @module Index
  */
 
-import 'dotenv/config'
+import dotenv from 'water-abstraction-engine/wrappers/dotenv.wrapper.js'
+
+dotenv.config()
 
 import { start } from './src/server.js'
 
