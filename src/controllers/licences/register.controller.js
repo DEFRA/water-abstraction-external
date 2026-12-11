@@ -8,9 +8,9 @@ import SubmitSecurityCodeService from '../../services/licences/register/submit-s
 import ViewSecurityCodeService from '../../services/licences/register/view-security-code.service.js'
 
 export async function submitSecurityCode(request, h) {
-  const { payload } = request
+  const { auth, payload } = request
 
-  const pageData = await SubmitSecurityCodeService(payload)
+  const pageData = await SubmitSecurityCodeService(payload, auth)
 
   if (pageData.error) {
     return h.view('licences/register/security-code.njk', pageData)
