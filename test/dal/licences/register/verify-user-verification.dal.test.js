@@ -11,9 +11,9 @@ import UserVerificationModel from 'water-abstraction-engine/models/user-verifica
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Thing under test
-import VerifyLegacyUserVerificationDal from '../../../../src/dal/licences/register/verify-legacy-user-verification.dal.js'
+import VerifyUserVerificationDal from '../../../../src/dal/licences/register/verify-user-verification.dal.js'
 
-describe('Licences - Register - Verify Legacy User Verification DAL', () => {
+describe('Licences - Register - Verify User Verification DAL', () => {
   const date = new Date('2026-12-11T10:00:00.000Z')
 
   let companyEntityId
@@ -57,7 +57,7 @@ describe('Licences - Register - Verify Legacy User Verification DAL', () => {
 
   describe('when called', () => {
     it('links the user verification licence document headers to the company', async () => {
-      await VerifyLegacyUserVerificationDal(userVerification.id, companyEntityId)
+      await VerifyUserVerificationDal(userVerification.id, companyEntityId)
 
       const result = await LicenceDocumentHeaderModel.query().findById(licenceDocumentHeader.id)
 
@@ -65,7 +65,7 @@ describe('Licences - Register - Verify Legacy User Verification DAL', () => {
     })
 
     it('does not change licence document headers already linked to a company', async () => {
-      await VerifyLegacyUserVerificationDal(userVerification.id, companyEntityId)
+      await VerifyUserVerificationDal(userVerification.id, companyEntityId)
 
       const result = await LicenceDocumentHeaderModel.query().findById(registeredLicenceDocumentHeader.id)
 
@@ -73,7 +73,7 @@ describe('Licences - Register - Verify Legacy User Verification DAL', () => {
     })
 
     it('does not change licence document headers not linked to the user verification', async () => {
-      await VerifyLegacyUserVerificationDal(userVerification.id, companyEntityId)
+      await VerifyUserVerificationDal(userVerification.id, companyEntityId)
 
       const result = await LicenceDocumentHeaderModel.query().findById(unrelatedLicenceDocumentHeader.id)
 
@@ -81,7 +81,7 @@ describe('Licences - Register - Verify Legacy User Verification DAL', () => {
     })
 
     it('marks the user verification as verified', async () => {
-      await VerifyLegacyUserVerificationDal(userVerification.id, companyEntityId)
+      await VerifyUserVerificationDal(userVerification.id, companyEntityId)
 
       const result = await UserVerificationModel.query().findById(userVerification.id)
 

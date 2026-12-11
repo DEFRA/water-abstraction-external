@@ -1,6 +1,6 @@
 /**
- * Completes a legacy user verification, registering its licences to the user's company
- * @module VerifyLegacyUserVerificationDal
+ * Completes a user verification, registering its licences to the user's company
+ * @module VerifyUserVerificationDal
  */
 
 import LicenceDocumentHeaderModel from 'water-abstraction-engine/models/licence-document-header.model.js'
@@ -9,16 +9,16 @@ import UserVerificationModel from 'water-abstraction-engine/models/user-verifica
 import { timestampForPostgres } from 'water-abstraction-engine/lib/general.lib.js'
 
 /**
- * Completes a legacy user verification, registering its licences to the user's company
+ * Completes a user verification, registering its licences to the user's company
  *
  * Matches what legacy `verify()` did. The licence document headers linked to the verification are linked to the
  * verification's company, unless they are already linked to a company. The verification is then marked as verified.
  * Both are done in one transaction so we never leave a licence registered against an unverified verification.
  *
- * @param {string} userVerificationId - The UUID of the legacy user verification
+ * @param {string} userVerificationId - The UUID of the user verification
  * @param {string} companyEntityId - The UUID of the "company" entity the user is the primary user for
  */
-export default async function verifyLegacyUserVerificationDal(userVerificationId, companyEntityId) {
+export default async function verifyUserVerificationDal(userVerificationId, companyEntityId) {
   await UserVerificationModel.transaction(async (trx) => {
     await LicenceDocumentHeaderModel.query(trx)
       .patch({ companyEntityId })
