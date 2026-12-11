@@ -64,6 +64,14 @@ describe('Licences - Register - Verify User Verification DAL', () => {
       expect(result.companyEntityId).toEqual(companyEntityId)
     })
 
+    it('updates when the user verification licence document headers were last changed', async () => {
+      await VerifyUserVerificationDal(userVerification.id, companyEntityId)
+
+      const result = await LicenceDocumentHeaderModel.query().findById(licenceDocumentHeader.id)
+
+      expect(result.updatedAt).toEqual(date)
+    })
+
     it('does not change licence document headers already linked to a company', async () => {
       await VerifyUserVerificationDal(userVerification.id, companyEntityId)
 

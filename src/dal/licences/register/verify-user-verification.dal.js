@@ -19,9 +19,11 @@ import { timestampForPostgres } from 'water-abstraction-engine/lib/general.lib.j
  * @param {string} companyEntityId - The UUID of the "company" entity the user is the primary user for
  */
 export default async function verifyUserVerificationDal(userVerificationId, companyEntityId) {
+  const timestamp = timestampForPostgres()
+
   await UserVerificationModel.transaction(async (trx) => {
     await LicenceDocumentHeaderModel.query(trx)
-      .patch({ companyEntityId })
+      .patch({ companyEntityId, updatedAt: timestamp })
       .whereIn(
         'id',
         UserVerificationDocumentModel.query(trx)
@@ -30,6 +32,6 @@ export default async function verifyUserVerificationDal(userVerificationId, comp
       )
       .whereNull('companyEntityId')
 
-    await UserVerificationModel.query(trx).findById(userVerificationId).patch({ verifiedAt: timestampForPostgres() })
+    await UserVerificationModel.query(trx).findById(userVerificationId).patch({ verifiedAt: timestamp })
   })
 }
