@@ -77,6 +77,7 @@ describe('Licences - Add - Submit Fao Service', () => {
       const result = await SubmitFaoService(session.id, payload)
 
       expect(result).toEqual({
+        activeNavBar: 'manage-access',
         backLink: {
           href: `/ext/licences/add/${session.id}/licence-number`,
           text: 'Back'

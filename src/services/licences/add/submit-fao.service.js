@@ -39,6 +39,7 @@ export default async function submitFaoService(sessionId, payload) {
   const pageData = FaoPresenter(session)
 
   return {
+    activeNavBar: 'manage-access',
     error: validationResult,
     ...pageData
   }

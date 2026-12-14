@@ -10,6 +10,7 @@ describe('Licences - Register - View Security Code Service', () => {
       const result = ViewSecurityCodeService()
 
       expect(result).toEqual({
+        activeNavBar: 'manage-access',
         pageTitle: 'Enter your security code',
         securityCode: null
       })

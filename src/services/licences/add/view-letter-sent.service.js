@@ -20,6 +20,7 @@ export default async function viewLetterSentService(notificationId) {
   const pageData = LetterSentPresenter(notification)
 
   return {
+    activeNavBar: 'manage-access',
     ...pageData
   }
 }

@@ -37,6 +37,7 @@ describe('Licences - Add - Check Service', () => {
       const result = await ViewCheckService(session.id)
 
       expect(result).toEqual({
+        activeNavBar: 'manage-access',
         address: ['ENVIRONMENT AGENCY', 'HORIZON HOUSE', 'DEANERY ROAD', 'BRISTOL', 'BS1 5AH'],
         fao: 'Accounts department',
         licenceHolder: 'Example Trading Ltd',

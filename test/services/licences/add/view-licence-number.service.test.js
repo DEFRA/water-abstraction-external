@@ -31,6 +31,7 @@ describe('Licences - Add - View Licence Number Service', () => {
       const result = await ViewLicenceNumberService(session.id)
 
       expect(result).toEqual({
+        activeNavBar: 'manage-access',
         backLink: {
           href: '/licences',
           text: 'Back'

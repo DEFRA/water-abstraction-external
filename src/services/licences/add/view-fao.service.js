@@ -21,6 +21,7 @@ export default async function viewFaoService(sessionId) {
   const pageData = FaoPresenter(session)
 
   return {
+    activeNavBar: 'manage-access',
     ...pageData
   }
 }

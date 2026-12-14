@@ -20,5 +20,8 @@ export default async function viewCancelService(sessionId) {
 
   const pageData = CancelPresenter(session)
 
-  return pageData
+  return {
+    activeNavBar: 'manage-access',
+    ...pageData
+  }
 }

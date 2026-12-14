@@ -79,6 +79,7 @@ describe('Licences - Register - Submit Security Code Service', () => {
       const result = await SubmitSecurityCodeService(payload, auth)
 
       expect(result).toEqual({
+        activeNavBar: 'manage-access',
         error: {
           errorList: [
             {
@@ -111,6 +112,7 @@ describe('Licences - Register - Submit Security Code Service', () => {
       const result = await SubmitSecurityCodeService(payload, auth)
 
       expect(result).toEqual({
+        activeNavBar: 'manage-access',
         error: {
           errorList: [
             {
