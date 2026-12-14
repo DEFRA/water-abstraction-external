@@ -21,6 +21,7 @@ export default async function viewLicenceNumberService(sessionId) {
   const pageData = LicenceNumberPresenter(session)
 
   return {
+    activeNavBar: 'manage-access',
     ...pageData
   }
 }

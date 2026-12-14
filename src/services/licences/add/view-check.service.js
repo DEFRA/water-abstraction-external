@@ -24,6 +24,7 @@ export default async function viewCheckService(sessionId) {
   const pageData = CheckPresenter(session)
 
   return {
+    activeNavBar: 'manage-access',
     ...pageData
   }
 }

@@ -31,6 +31,7 @@ describe('Licences - Add - View Cancel Service', () => {
       const result = await ViewCancelService(session.id)
 
       expect(result).toEqual({
+        activeNavBar: 'manage-access',
         backLink: {
           href: `/ext/licences/add/${session.id}/check`,
           text: 'Back'

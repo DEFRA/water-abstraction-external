@@ -15,6 +15,7 @@ export default function viewSecurityCodeService() {
   const pageData = SecurityCodePresenter()
 
   return {
+    activeNavBar: 'manage-access',
     ...pageData
   }
 }

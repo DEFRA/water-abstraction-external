@@ -43,6 +43,7 @@ export default async function submitLicenceNumberService(sessionId, payload, aut
   const pageData = LicenceNumberPresenter(session)
 
   return {
+    activeNavBar: 'manage-access',
     error: validationResult,
     ...pageData
   }

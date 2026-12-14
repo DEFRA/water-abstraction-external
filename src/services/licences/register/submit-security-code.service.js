@@ -33,6 +33,7 @@ export default async function submitSecurityCodeService(payload, auth) {
   const pageData = SecurityCodePresenter(payload.securityCode)
 
   return {
+    activeNavBar: 'manage-access',
     error: validationResult,
     ...pageData
   }

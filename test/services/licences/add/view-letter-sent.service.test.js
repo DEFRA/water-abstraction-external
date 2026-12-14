@@ -42,6 +42,7 @@ describe('Licences - Add - Letter Sent Service', () => {
       const result = await ViewLetterSentService(notification.id)
 
       expect(result).toEqual({
+        activeNavBar: 'manage-access',
         address: ['Example Trading Ltd', 'ENVIRONMENT AGENCY', 'BS1 5AH'],
         links: {
           addAnotherLicence: '/ext/licences/add/setup'

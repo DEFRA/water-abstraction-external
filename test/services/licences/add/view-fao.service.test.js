@@ -31,6 +31,7 @@ describe('Licences - Add - View Fao Service', () => {
       const result = await ViewFaoService(session.id)
 
       expect(result).toEqual({
+        activeNavBar: 'manage-access',
         backLink: {
           href: `/ext/licences/add/${session.id}/licence-number`,
           text: 'Back'

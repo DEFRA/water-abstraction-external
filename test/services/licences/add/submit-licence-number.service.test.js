@@ -125,6 +125,7 @@ describe('Licences - Add - Submit Licence Number Service', () => {
         const result = await SubmitLicenceNumberService(session.id, payload, auth)
 
         expect(result).toEqual({
+          activeNavBar: 'manage-access',
           backLink: {
             href: '/licences',
             text: 'Back'
@@ -154,6 +155,7 @@ describe('Licences - Add - Submit Licence Number Service', () => {
         const result = await SubmitLicenceNumberService(session.id, payload, auth)
 
         expect(result).toEqual({
+          activeNavBar: 'manage-access',
           backLink: {
             href: '/licences',
             text: 'Back'
