@@ -5,8 +5,10 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import http2 from 'node:http2'
 import LoggerStub from 'water-abstraction-engine/test/stubs/logger.stub.js'
 import { postRequestOptions } from 'water-abstraction-engine/test/general.js'
+import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
+import * as InitiateSessionService from '../../../src/services/users/change-password/initiate-session.service.js'
 import * as SubmitCurrentPasswordService from '../../../src/services/users/change-password/submit-current-password.service.js'
 import * as ViewCurrentPasswordService from '../../../src/services/users/change-password/view-current-password.service.js'
 
@@ -18,6 +20,7 @@ const { HTTP_STATUS_FOUND, HTTP_STATUS_OK } = http2.constants
 describe('Users - Change password controller', () => {
   let options
   let server
+  let sessionId
 
   // Create server before running the tests
   beforeAll(async () => {
@@ -25,6 +28,8 @@ describe('Users - Change password controller', () => {
   })
 
   beforeEach(async () => {
+    sessionId = generateUUID()
+
     // We silence any calls to server.logger made in the plugin to try and keep the test output as clean as possible
     LoggerStub(server.logger)
   })
@@ -37,12 +42,29 @@ describe('Users - Change password controller', () => {
     await server.stop()
   })
 
-  describe('/users/change-password/current-password', () => {
+  describe('/users/change-password/setup', () => {
     describe('GET', () => {
       beforeEach(() => {
-        options = _getRequestOptions('/users/change-password/current-password')
+        options = _getRequestOptions('/users/change-password/setup')
 
-        vi.spyOn(ViewCurrentPasswordService, 'default').mockReturnValue({
+        vi.spyOn(InitiateSessionService, 'default').mockResolvedValue({ id: sessionId })
+      })
+
+      it('redirects to the "current-password" page', async () => {
+        const response = await server.inject(options)
+
+        expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
+        expect(response.headers.location).toEqual(`/ext/users/change-password/${sessionId}/current-password`)
+      })
+    })
+  })
+
+  describe('/users/change-password/{sessionId}/current-password', () => {
+    describe('GET', () => {
+      beforeEach(() => {
+        options = _getRequestOptions(`/users/change-password/${sessionId}/current-password`)
+
+        vi.spyOn(ViewCurrentPasswordService, 'default').mockResolvedValue({
           backLink: { href: '', text: 'Back' },
           pageTitle: 'Enter your current password'
         })
@@ -58,7 +80,7 @@ describe('Users - Change password controller', () => {
 
     describe('POST', () => {
       beforeEach(() => {
-        options = postRequestOptions('/users/change-password/current-password', {}, ['user'])
+        options = postRequestOptions(`/users/change-password/${sessionId}/current-password`, {}, ['user'])
       })
 
       describe('when a request is valid', () => {
@@ -70,7 +92,7 @@ describe('Users - Change password controller', () => {
           const response = await server.inject(options)
 
           expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-          expect(response.headers.location).toEqual('/ext/users/change-password/new-password')
+          expect(response.headers.location).toEqual(`/ext/users/change-password/${sessionId}/new-password`)
         })
       })
 

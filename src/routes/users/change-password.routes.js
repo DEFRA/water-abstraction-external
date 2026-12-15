@@ -4,17 +4,26 @@
  * @module UsersChangePasswordRoutes
  */
 
-import { submitCurrentPassword, viewCurrentPassword } from '../../controllers/users/change-password.controller.js'
+import {
+  setup,
+  submitCurrentPassword,
+  viewCurrentPassword
+} from '../../controllers/users/change-password.controller.js'
 
 export default [
   {
+    handler: setup,
+    method: 'GET',
+    path: '/users/change-password/setup'
+  },
+  {
     handler: viewCurrentPassword,
     method: 'GET',
-    path: '/users/change-password/current-password'
+    path: '/users/change-password/{sessionId}/current-password'
   },
   {
     handler: submitCurrentPassword,
     method: 'POST',
-    path: '/users/change-password/current-password'
+    path: '/users/change-password/{sessionId}/current-password'
   }
 ]
