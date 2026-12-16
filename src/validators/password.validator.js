@@ -6,11 +6,10 @@
 
 import Joi from 'water-abstraction-engine/wrappers/joi.wrapper.js'
 
-const MIN_LENGTH = 8
+import { MIN_LENGTH, SYMBOL_REGEX, UPPERCASE_REGEX } from '../lib/password-rules.lib.js'
+
 const MIN_LENGTH_MESSAGE = `Your password must be at least ${MIN_LENGTH} characters long`
 const PASSWORDS_MATCH_MESSAGE = 'Passwords must match'
-const SYMBOL_REGEX = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/
-const UPPERCASE_REGEX = /[A-Z]/
 
 /**
  * Validates a submitted new password and its confirmation

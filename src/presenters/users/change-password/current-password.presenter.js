@@ -13,9 +13,9 @@
 export default function currentPasswordPresenter(session) {
   return {
     backLink: {
-      href: '',
+      href: '/account',
       text: 'Back'
     },
-    pageTitle: ''
+    pageTitle: 'For security, confirm your password first'
   }
 }

@@ -1,13 +1,26 @@
 /**
- * Validates data submitted for the '' page
+ * Validates data submitted for the '/users/change-password/{sessionId}/current-password' page
  *
  * @module CurrentPasswordValidator
  */
 
 import Joi from 'water-abstraction-engine/wrappers/joi.wrapper.js'
 
+import { MIN_LENGTH, SYMBOL_REGEX, UPPERCASE_REGEX } from '../../../lib/password-rules.lib.js'
+
+const CHECK_PASSWORD_MESSAGE = 'Check your password'
+const ENTER_PASSWORD_MESSAGE = 'Enter your password'
+
 /**
- * Validates data submitted for the '' page
+ * Validates data submitted for the '/users/change-password/{sessionId}/current-password' page
+ *
+ * The rules match the legacy confirm password page. A blank password is rejected with 'Enter your password'. A
+ * password that could not be valid, because it is too short or has no uppercase or symbol character, is rejected with
+ * 'Check your password' before it is checked against the user's account.
+ *
+ * We have changed some legacy behaviour:
+ *
+ * - A request without a password fails with the same message as an empty one
  *
  * @param {object} payload - The payload from the request to be validated
  *
@@ -16,7 +29,12 @@ import Joi from 'water-abstraction-engine/wrappers/joi.wrapper.js'
  */
 export default function currentPasswordValidator(payload) {
   const schema = Joi.object({
-    placeholder: Joi.required()
+    password: Joi.string().required().min(MIN_LENGTH).pattern(UPPERCASE_REGEX).pattern(SYMBOL_REGEX).messages({
+      'any.required': ENTER_PASSWORD_MESSAGE,
+      'string.empty': ENTER_PASSWORD_MESSAGE,
+      'string.min': CHECK_PASSWORD_MESSAGE,
+      'string.pattern.base': CHECK_PASSWORD_MESSAGE
+    })
   })
 
   return schema.validate(payload, { abortEarly: false })
