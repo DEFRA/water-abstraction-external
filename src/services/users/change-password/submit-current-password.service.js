@@ -14,7 +14,8 @@ import VerifyPasswordService from '../verify-password.service.js'
 /**
  * Orchestrates validating the data for the '/users/change-password/{sessionId}/current-password' page
  *
- * The submitted password is compared against the hashed password saved against the user's account.
+ * The submitted password is compared against the hashed password saved against the user's account. If it matches, the
+ * time it was confirmed is saved to the session.
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
@@ -32,7 +33,7 @@ export default async function submitCurrentPasswordService(sessionId, payload, a
   const validationResult = _validate(payload, passwordMatches)
 
   if (!validationResult) {
-    await _save(session, payload)
+    await _save(session)
 
     return {}
   }
@@ -45,7 +46,9 @@ export default async function submitCurrentPasswordService(sessionId, payload, a
   }
 }
 
-async function _save(session, payload) {
+async function _save(session) {
+  session.passwordConfirmedAt = new Date().toISOString()
+
   return session.$update()
 }
 

@@ -44,7 +44,7 @@ export async function submitNewPassword(request, h) {
     return h.view('users/change-password/new-password.njk', pageData)
   }
 
-  return h.redirect('/ext/users/change-password/success')
+  return h.redirect(pageData.redirectUrl)
 }
 
 export async function viewCurrentPassword(request, h) {
@@ -59,6 +59,10 @@ export async function viewNewPassword(request, h) {
   const { sessionId } = request.params
 
   const pageData = await ViewNewPasswordService(sessionId)
+
+  if (pageData.redirectUrl) {
+    return h.redirect(pageData.redirectUrl)
+  }
 
   return h.view('users/change-password/new-password.njk', pageData)
 }
