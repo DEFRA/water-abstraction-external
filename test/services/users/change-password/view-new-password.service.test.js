@@ -31,11 +31,9 @@ describe('Users - Change Password - New Password Service', () => {
       const result = await ViewNewPasswordService(session.id)
 
       expect(result).toEqual({
-        backLink: {
-          href: '',
-          text: 'Back'
-        },
-        pageTitle: ''
+        confirmPassword: null,
+        pageTitle: 'Change your password',
+        password: null
       })
     })
   })
