@@ -16,7 +16,7 @@ describe('Users - Change Password - Submit Current Password Service', () => {
   let sessionData
 
   beforeEach(() => {
-    payload = { placeholder: 'change me' }
+    payload = { password: 'Password1!' }
     sessionData = {}
 
     session = SessionModelStub(sessionData)
@@ -52,21 +52,21 @@ describe('Users - Change Password - Submit Current Password Service', () => {
 
       expect(result).toEqual({
         backLink: {
-          href: '',
+          href: '/account',
           text: 'Back'
         },
         error: {
           errorList: [
             {
-              href: '#placeholder',
-              text: '"placeholder" is required'
+              href: '#password',
+              text: 'Enter your password'
             }
           ],
-          placeholder: {
-            text: '"placeholder" is required'
+          password: {
+            text: 'Enter your password'
           }
         },
-        pageTitle: ''
+        pageTitle: 'For security, confirm your password first'
       })
     })
   })
