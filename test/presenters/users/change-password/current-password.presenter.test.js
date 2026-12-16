@@ -17,10 +17,10 @@ describe('Users - Change Password - Current Password Presenter', () => {
 
       expect(result).toEqual({
         backLink: {
-          href: '',
+          href: '/account',
           text: 'Back'
         },
-        pageTitle: ''
+        pageTitle: 'For security, confirm your password first'
       })
     })
   })
