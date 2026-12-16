@@ -7,7 +7,7 @@ import CurrentPasswordValidator from '../../../../src/validators/users/change-pa
 describe('Users - Change Password - Current Password Validator', () => {
   describe('when valid data is provided', () => {
     it('confirms the data is valid', () => {
-      const result = CurrentPasswordValidator({ password: 'Password1!' })
+      const result = CurrentPasswordValidator({ password: 'Password1!' }, true)
 
       expect(result.value).toEqual({ password: 'Password1!' })
       expect(result.error).toBeUndefined()
@@ -54,6 +54,15 @@ describe('Users - Change Password - Current Password Validator', () => {
     describe('because the password has no symbol', () => {
       it('fails validation', () => {
         const result = CurrentPasswordValidator({ password: 'Password1' })
+
+        expect(result.error.details[0].message).toEqual('Check your password')
+        expect(result.error.details[0].path[0]).toEqual('password')
+      })
+    })
+
+    describe("because the password does not match the one saved against the user's account", () => {
+      it('fails validation', () => {
+        const result = CurrentPasswordValidator({ password: 'Password1!' }, false)
 
         expect(result.error.details[0].message).toEqual('Check your password')
         expect(result.error.details[0].path[0]).toEqual('password')

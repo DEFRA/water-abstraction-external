@@ -18,11 +18,12 @@ export async function setup(_request, h) {
 
 export async function submitCurrentPassword(request, h) {
   const {
+    auth,
     payload,
     params: { sessionId }
   } = request
 
-  const pageData = await SubmitCurrentPasswordService(sessionId, payload)
+  const pageData = await SubmitCurrentPasswordService(sessionId, payload, auth)
 
   if (pageData.error) {
     return h.view('users/change-password/current-password.njk', pageData)

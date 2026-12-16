@@ -9,19 +9,27 @@ import { formatValidationResult } from 'water-abstraction-engine/presenters/base
 
 import CurrentPasswordPresenter from '../../../presenters/users/change-password/current-password.presenter.js'
 import CurrentPasswordValidator from '../../../validators/users/change-password/current-password.validator.js'
+import VerifyPasswordService from '../verify-password.service.js'
 
 /**
  * Orchestrates validating the data for the '/users/change-password/{sessionId}/current-password' page
  *
+ * The submitted password is compared against the hashed password saved against the user's account.
+ *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
+ * @param {object} auth - The auth object taken from `request.auth` containing user details
  *
  * @returns {Promise<object>} The data formatted for the view template
  */
-export default async function submitCurrentPasswordService(sessionId, payload) {
+export default async function submitCurrentPasswordService(sessionId, payload, auth) {
   const session = await FetchSessionDal(sessionId)
 
-  const validationResult = _validate(payload)
+  const { id: userId } = auth.credentials.user
+
+  const passwordMatches = payload.password ? await VerifyPasswordService(userId, payload.password) : false
+
+  const validationResult = _validate(payload, passwordMatches)
 
   if (!validationResult) {
     await _save(session, payload)
@@ -41,8 +49,8 @@ async function _save(session, payload) {
   return session.$update()
 }
 
-function _validate(payload) {
-  const validationResult = CurrentPasswordValidator(payload)
+function _validate(payload, passwordMatches) {
+  const validationResult = CurrentPasswordValidator(payload, passwordMatches)
 
   return formatValidationResult(validationResult)
 }
