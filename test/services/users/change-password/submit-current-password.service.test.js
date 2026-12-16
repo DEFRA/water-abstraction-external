@@ -33,9 +33,12 @@ describe('Users - Change Password - Submit Current Password Service', () => {
 
     vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
     verifyPasswordStub = vi.spyOn(VerifyPasswordService, 'default').mockResolvedValue(true)
+
+    vi.useFakeTimers({ now: new Date('2026-12-16T10:00:00.000Z'), toFake: ['Date'] })
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     vi.restoreAllMocks()
   })
 
@@ -46,9 +49,10 @@ describe('Users - Change Password - Submit Current Password Service', () => {
       expect(verifyPasswordStub).toHaveBeenCalledWith(userId, 'Password1!')
     })
 
-    it('saves the submitted value', async () => {
+    it('saves the time the password was confirmed', async () => {
       await SubmitCurrentPasswordService(session.id, payload, auth)
 
+      expect(session.passwordConfirmedAt).toEqual('2026-12-16T10:00:00.000Z')
       expect(session.$update).toHaveBeenCalled()
     })
 
@@ -102,9 +106,10 @@ describe('Users - Change Password - Submit Current Password Service', () => {
         verifyPasswordStub.mockResolvedValue(false)
       })
 
-      it('does not save the submitted value', async () => {
+      it('does not save the time the password was confirmed', async () => {
         await SubmitCurrentPasswordService(session.id, payload, auth)
 
+        expect(session.passwordConfirmedAt).toBeUndefined()
         expect(session.$update).not.toHaveBeenCalled()
       })
 
