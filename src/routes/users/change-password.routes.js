@@ -9,7 +9,8 @@ import {
   submitCurrentPassword,
   submitNewPassword,
   viewCurrentPassword,
-  viewNewPassword
+  viewNewPassword,
+  viewSuccess
 } from '../../controllers/users/change-password.controller.js'
 
 export default [
@@ -37,5 +38,10 @@ export default [
     handler: submitNewPassword,
     method: 'POST',
     path: '/users/change-password/{sessionId}/new-password'
+  },
+  {
+    handler: viewSuccess,
+    method: 'GET',
+    path: '/users/change-password/success'
   }
 ]
