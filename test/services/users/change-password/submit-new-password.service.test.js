@@ -16,7 +16,7 @@ describe('Users - Change Password - New Password Service', () => {
   let sessionData
 
   beforeEach(() => {
-    payload = { placeholder: 'change me' }
+    payload = { confirmPassword: 'Password1!', password: 'Password1!' }
     sessionData = {}
 
     session = SessionModelStub(sessionData)
@@ -32,7 +32,6 @@ describe('Users - Change Password - New Password Service', () => {
     it('saves the submitted value', async () => {
       await SubmitNewPasswordService(session.id, payload)
 
-      expect(session).toEqual(session)
       expect(session.$update).toHaveBeenCalled()
     })
 
@@ -52,22 +51,27 @@ describe('Users - Change Password - New Password Service', () => {
       const result = await SubmitNewPasswordService(session.id, payload)
 
       expect(result).toEqual({
-        backLink: {
-          href: '',
-          text: 'Back'
-        },
+        confirmPassword: null,
         error: {
+          confirmPassword: {
+            text: 'Passwords must match'
+          },
           errorList: [
             {
-              href: '#placeholder',
-              text: '"placeholder" is required'
+              href: '#password',
+              text: 'Your password must be at least 8 characters long'
+            },
+            {
+              href: '#confirmPassword',
+              text: 'Passwords must match'
             }
           ],
-          placeholder: {
-            text: '"placeholder" is required'
+          password: {
+            text: 'Your password must be at least 8 characters long'
           }
         },
-        pageTitle: ''
+        pageTitle: 'Change your password',
+        password: null
       })
     })
   })

@@ -1,5 +1,5 @@
 /**
- * Orchestrates validating the data for the '' page
+ * Orchestrates validating the data for the '/users/change-password/{sessionId}/new-password' page
  *
  * @module SubmitNewPasswordService
  */
@@ -8,10 +8,10 @@ import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
 import NewPasswordPresenter from '../../../presenters/users/change-password/new-password.presenter.js'
-import NewPasswordValidator from '../../../validators/users/change-password/new-password.validator.js'
+import PasswordValidator from '../../../validators/password.validator.js'
 
 /**
- * Orchestrates validating the data for the '' page
+ * Orchestrates validating the data for the '/users/change-password/{sessionId}/new-password' page
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
@@ -29,7 +29,7 @@ export default async function submitNewPasswordService(sessionId, payload) {
     return {}
   }
 
-  const pageData = NewPasswordPresenter(session)
+  const pageData = NewPasswordPresenter(payload?.confirmPassword, payload?.password)
 
   return {
     error: validationResult,
@@ -42,7 +42,7 @@ async function _save(session, payload) {
 }
 
 function _validate(payload) {
-  const validationResult = NewPasswordValidator(payload)
+  const validationResult = PasswordValidator(payload)
 
   return formatValidationResult(validationResult)
 }
