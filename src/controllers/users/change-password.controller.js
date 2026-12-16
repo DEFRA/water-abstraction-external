@@ -34,11 +34,12 @@ export async function submitCurrentPassword(request, h) {
 
 export async function submitNewPassword(request, h) {
   const {
+    auth,
     payload,
     params: { sessionId }
   } = request
 
-  const pageData = await SubmitNewPasswordService(sessionId, payload)
+  const pageData = await SubmitNewPasswordService(sessionId, payload, auth)
 
   if (pageData.error) {
     return h.view('users/change-password/new-password.njk', pageData)
