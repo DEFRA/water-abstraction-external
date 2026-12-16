@@ -13,6 +13,7 @@ import * as SubmitCurrentPasswordService from '../../../src/services/users/chang
 import * as SubmitNewPasswordService from '../../../src/services/users/change-password/submit-new-password.service.js'
 import * as ViewCurrentPasswordService from '../../../src/services/users/change-password/view-current-password.service.js'
 import * as ViewNewPasswordService from '../../../src/services/users/change-password/view-new-password.service.js'
+import * as ViewSuccessService from '../../../src/services/users/change-password/view-success.service.js'
 
 // For running our service
 import { init } from '../../../src/server.js'
@@ -177,6 +178,26 @@ describe('Users - Change password controller', () => {
           expect(response.payload).toContain('Change your password')
           expect(response.payload).toContain('There is a problem')
         })
+      })
+    })
+  })
+
+  describe('/users/change-password/success', () => {
+    describe('GET', () => {
+      beforeEach(() => {
+        options = _getRequestOptions('/users/change-password/success')
+
+        vi.spyOn(ViewSuccessService, 'default').mockReturnValue({
+          licencesLink: '/licences',
+          pageTitle: 'Your password has been changed'
+        })
+      })
+
+      it('returns the page successfully', async () => {
+        const response = await server.inject(options)
+
+        expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+        expect(response.payload).toContain('Your password has been changed')
       })
     })
   })

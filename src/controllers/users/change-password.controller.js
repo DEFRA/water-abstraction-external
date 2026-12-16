@@ -9,6 +9,7 @@ import SubmitCurrentPasswordService from '../../services/users/change-password/s
 import SubmitNewPasswordService from '../../services/users/change-password/submit-new-password.service.js'
 import ViewCurrentPasswordService from '../../services/users/change-password/view-current-password.service.js'
 import ViewNewPasswordService from '../../services/users/change-password/view-new-password.service.js'
+import ViewSuccessService from '../../services/users/change-password/view-success.service.js'
 
 export async function setup(_request, h) {
   const session = await InitiateSessionService()
@@ -61,4 +62,10 @@ export async function viewNewPassword(request, h) {
   const pageData = await ViewNewPasswordService(sessionId)
 
   return h.view('users/change-password/new-password.njk', pageData)
+}
+
+export async function viewSuccess(_request, h) {
+  const pageData = ViewSuccessService()
+
+  return h.view('users/change-password/success.njk', pageData)
 }
