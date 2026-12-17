@@ -14,7 +14,7 @@ import UserModel from 'water-abstraction-engine/models/user.model.js'
  */
 export default async function fetchUserAuthDetailsDal(userId) {
   return UserModel.query()
-    .select(['id', 'licenceEntityId', 'username'])
+    .select(['id', 'licenceEntityId', 'userId', 'username'])
     .where('userId', userId)
     .limit(1)
     .first()

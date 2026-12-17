@@ -3,11 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
 import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
-import { generateUUID } from 'water-abstraction-engine/test/generators.js'
+import { generateUserId, generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
+import * as RecordPasswordAttemptDal from '../../../../src/dal/users/record-password-attempt.dal.js'
 import * as VerifyPasswordService from '../../../../src/services/users/verify-password.service.js'
 
 // Thing under test
@@ -16,15 +17,16 @@ import SubmitCurrentPasswordService from '../../../../src/services/users/change-
 describe('Users - Change Password - Submit Current Password Service', () => {
   let auth
   let payload
+  let recordPasswordAttemptStub
   let session
   let sessionData
-  let userId
+  let user
   let verifyPasswordStub
 
   beforeEach(() => {
-    userId = generateUUID()
+    user = { id: generateUUID(), userId: generateUserId() }
 
-    auth = { credentials: { user: { id: userId } } }
+    auth = { credentials: { user } }
 
     payload = { password: 'Password1!' }
     sessionData = {}
@@ -32,6 +34,7 @@ describe('Users - Change Password - Submit Current Password Service', () => {
     session = SessionModelStub(sessionData)
 
     vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
+    recordPasswordAttemptStub = vi.spyOn(RecordPasswordAttemptDal, 'default').mockResolvedValue(0)
     verifyPasswordStub = vi.spyOn(VerifyPasswordService, 'default').mockResolvedValue(true)
   })
 
@@ -43,7 +46,13 @@ describe('Users - Change Password - Submit Current Password Service', () => {
     it("verifies the password against the signed in user's account", async () => {
       await SubmitCurrentPasswordService(session.id, payload, auth)
 
-      expect(verifyPasswordStub).toHaveBeenCalledWith(userId, 'Password1!')
+      expect(verifyPasswordStub).toHaveBeenCalledWith(user.id, 'Password1!')
+    })
+
+    it('records the attempt', async () => {
+      await SubmitCurrentPasswordService(session.id, payload, auth)
+
+      expect(recordPasswordAttemptStub).toHaveBeenCalledWith(user.userId)
     })
 
     it('saves the submitted value', async () => {
@@ -95,11 +104,29 @@ describe('Users - Change Password - Submit Current Password Service', () => {
       })
     })
 
+    describe('because the password could not be valid', () => {
+      beforeEach(() => {
+        payload = { password: 'password' }
+      })
+
+      it('does not record an attempt', async () => {
+        await SubmitCurrentPasswordService(session.id, payload, auth)
+
+        expect(recordPasswordAttemptStub).not.toHaveBeenCalled()
+      })
+    })
+
     describe("because the password does not match the one saved against the user's account", () => {
       beforeEach(() => {
         payload = { password: 'Password2!' }
 
         verifyPasswordStub.mockResolvedValue(false)
+      })
+
+      it('records the attempt', async () => {
+        await SubmitCurrentPasswordService(session.id, payload, auth)
+
+        expect(recordPasswordAttemptStub).toHaveBeenCalledWith(user.userId)
       })
 
       it('does not save the submitted value', async () => {

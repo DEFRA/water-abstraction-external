@@ -67,6 +67,7 @@ describe('Users - Fetch User Auth Details DAL', () => {
           ]
         },
         licenceEntityId: user.licenceEntityId,
+        userId: user.userId,
         username: user.username
       })
     })
