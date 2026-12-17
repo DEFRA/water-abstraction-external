@@ -9,12 +9,14 @@ import { formatValidationResult } from 'water-abstraction-engine/presenters/base
 
 import CurrentPasswordPresenter from '../../../presenters/users/change-password/current-password.presenter.js'
 import CurrentPasswordValidator from '../../../validators/users/change-password/current-password.validator.js'
+import RecordPasswordAttemptDal from '../../../dal/users/record-password-attempt.dal.js'
 import VerifyPasswordService from '../verify-password.service.js'
 
 /**
  * Orchestrates validating the data for the '/users/change-password/{sessionId}/current-password' page
  *
- * The submitted password is compared against the hashed password saved against the user's account.
+ * The submitted password is compared against the hashed password saved against the user's account. Each comparison is
+ * recorded as an attempt. As legacy does, a password that could not be valid is rejected without counting as one.
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
@@ -25,9 +27,7 @@ import VerifyPasswordService from '../verify-password.service.js'
 export default async function submitCurrentPasswordService(sessionId, payload, auth) {
   const session = await FetchSessionDal(sessionId)
 
-  const { id: userId } = auth.credentials.user
-
-  const passwordMatches = payload.password ? await VerifyPasswordService(userId, payload.password) : false
+  const passwordMatches = await _passwordMatches(payload, auth.credentials.user)
 
   const validationResult = _validate(payload, passwordMatches)
 
@@ -43,6 +43,18 @@ export default async function submitCurrentPasswordService(sessionId, payload, a
     error: validationResult,
     ...pageData
   }
+}
+
+async function _passwordMatches(payload, user) {
+  const invalidPassword = _validate(payload, true)
+
+  if (invalidPassword) {
+    return false
+  }
+
+  await RecordPasswordAttemptDal(user.userId)
+
+  return VerifyPasswordService(user.id, payload.password)
 }
 
 async function _save(session, payload) {
