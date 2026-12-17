@@ -11,6 +11,7 @@ import RecordPasswordAttemptDal from '../../../src/dal/users/record-password-att
 
 describe('Users - Record Password Attempt DAL', () => {
   let userId
+  let userReauthentication
 
   beforeEach(() => {
     userId = generateUserId()
@@ -18,34 +19,51 @@ describe('Users - Record Password Attempt DAL', () => {
 
   describe('when it is the first attempt of the day', () => {
     beforeEach(async () => {
-      await UserReauthenticationHelper.add({ attempts: 5, referenceDate: new Date('2026-01-01'), userId })
+      userReauthentication = await UserReauthenticationHelper.add({
+        attempts: 5,
+        referenceDate: new Date('2026-01-01'),
+        userId
+      })
     })
 
-    it('creates a record for today and returns 0', async () => {
-      const result = await RecordPasswordAttemptDal(userId)
+    it('creates a record for today, leaving those for other days unchanged', async () => {
+      await RecordPasswordAttemptDal(userId)
 
-      const records = await UserReauthenticationModel.query()
-        .select(['attempts'])
+      const userReauthentications = await UserReauthenticationModel.query()
         .where('userId', userId)
         .orderBy('referenceDate')
 
-      expect(result).toEqual(0)
-      expect(records).toEqual([{ attempts: 5 }, { attempts: 0 }])
+      expect(userReauthentications).toEqual([
+        userReauthentication,
+        {
+          attempts: 0,
+          createdAt: expect.any(Date),
+          id: expect.any(String),
+          referenceDate: expect.any(Date),
+          updatedAt: expect.any(Date),
+          userId
+        }
+      ])
     })
   })
 
   describe('when the user has already made an attempt today', () => {
     beforeEach(async () => {
-      await RecordPasswordAttemptDal(userId)
+      userReauthentication = await UserReauthenticationHelper.add({ userId })
     })
 
-    it('adds 1 to the attempts and returns the new total', async () => {
-      const result = await RecordPasswordAttemptDal(userId)
+    it("adds 1 to the attempts on today's record", async () => {
+      await RecordPasswordAttemptDal(userId)
 
-      const records = await UserReauthenticationModel.query().select(['attempts']).where('userId', userId)
+      const userReauthentications = await UserReauthenticationModel.query().where('userId', userId)
 
-      expect(result).toEqual(1)
-      expect(records).toEqual([{ attempts: 1 }])
+      expect(userReauthentications).toEqual([
+        {
+          ...userReauthentication,
+          attempts: 1,
+          updatedAt: expect.any(Date)
+        }
+      ])
     })
   })
 })
