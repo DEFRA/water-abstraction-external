@@ -80,21 +80,21 @@ describe('Users - Change Password - Submit Current Password Service', () => {
     })
   })
 
-  describe('when the user is on their last attempt of the day', () => {
+  describe('when the user has not gone over the maximum number of attempts', () => {
     beforeEach(() => {
-      recordPasswordAttemptStub.mockResolvedValue({ ...userReauthentication, attempts: 10 })
+      userReauthentication.attempts = 10
     })
 
-    it('continues the journey', async () => {
+    it('does not lock the user out', async () => {
       const result = await SubmitCurrentPasswordService(session.id, payload, auth)
 
       expect(result).toEqual({ redirectUrl: `/ext/users/change-password/${session.id}/new-password` })
     })
   })
 
-  describe('when the user has made too many attempts', () => {
+  describe('when the user has gone over the maximum number of attempts', () => {
     beforeEach(() => {
-      recordPasswordAttemptStub.mockResolvedValue({ ...userReauthentication, attempts: 11 })
+      userReauthentication.attempts = 11
     })
 
     it('locks the user out', async () => {
@@ -113,6 +113,20 @@ describe('Users - Change Password - Submit Current Password Service', () => {
       await SubmitCurrentPasswordService(session.id, payload, auth)
 
       expect(session.$update).not.toHaveBeenCalled()
+    })
+
+    describe("and the password does not match the one saved against the user's account", () => {
+      beforeEach(() => {
+        payload = { password: 'Password2!' }
+
+        verifyPasswordStub.mockResolvedValue(false)
+      })
+
+      it('locks the user out', async () => {
+        const result = await SubmitCurrentPasswordService(session.id, payload, auth)
+
+        expect(result).toEqual({ redirectUrl: '/ext/users/change-password/locked' })
+      })
     })
   })
 
