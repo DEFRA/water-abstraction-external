@@ -89,7 +89,9 @@ describe('Users - Change password controller', () => {
 
       describe('when a request is valid', () => {
         beforeEach(() => {
-          vi.spyOn(SubmitCurrentPasswordService, 'default').mockResolvedValue({})
+          vi.spyOn(SubmitCurrentPasswordService, 'default').mockResolvedValue({
+            redirectUrl: `/ext/users/change-password/${sessionId}/new-password`
+          })
         })
 
         it('redirects to the next page', async () => {

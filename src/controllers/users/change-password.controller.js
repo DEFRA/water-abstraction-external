@@ -31,7 +31,7 @@ export async function submitCurrentPassword(request, h) {
     return h.view('users/change-password/current-password.njk', pageData)
   }
 
-  return h.redirect(`/ext/users/change-password/${sessionId}/new-password`)
+  return h.redirect(pageData.redirectUrl)
 }
 
 export async function submitNewPassword(request, h) {
