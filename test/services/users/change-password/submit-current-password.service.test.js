@@ -9,6 +9,7 @@ import { generateUserId, generateUUID } from 'water-abstraction-engine/test/gene
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 import * as RecordPasswordAttemptDal from '../../../../src/dal/users/record-password-attempt.dal.js'
+import * as ResetPasswordAttemptsDal from '../../../../src/dal/users/reset-password-attempts.dal.js'
 import * as VerifyPasswordService from '../../../../src/services/users/verify-password.service.js'
 
 // Thing under test
@@ -18,6 +19,7 @@ describe('Users - Change Password - Submit Current Password Service', () => {
   let auth
   let payload
   let recordPasswordAttemptStub
+  let resetPasswordAttemptsStub
   let session
   let sessionData
   let user
@@ -35,6 +37,7 @@ describe('Users - Change Password - Submit Current Password Service', () => {
 
     vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
     recordPasswordAttemptStub = vi.spyOn(RecordPasswordAttemptDal, 'default').mockResolvedValue(0)
+    resetPasswordAttemptsStub = vi.spyOn(ResetPasswordAttemptsDal, 'default').mockResolvedValue()
     verifyPasswordStub = vi.spyOn(VerifyPasswordService, 'default').mockResolvedValue(true)
   })
 
@@ -53,6 +56,12 @@ describe('Users - Change Password - Submit Current Password Service', () => {
       await SubmitCurrentPasswordService(session.id, payload, auth)
 
       expect(recordPasswordAttemptStub).toHaveBeenCalledWith(user.userId)
+    })
+
+    it('resets the attempts', async () => {
+      await SubmitCurrentPasswordService(session.id, payload, auth)
+
+      expect(resetPasswordAttemptsStub).toHaveBeenCalledWith(user.userId)
     })
 
     it('saves the submitted value', async () => {
@@ -127,6 +136,12 @@ describe('Users - Change Password - Submit Current Password Service', () => {
         await SubmitCurrentPasswordService(session.id, payload, auth)
 
         expect(recordPasswordAttemptStub).toHaveBeenCalledWith(user.userId)
+      })
+
+      it('does not reset the attempts', async () => {
+        await SubmitCurrentPasswordService(session.id, payload, auth)
+
+        expect(resetPasswordAttemptsStub).not.toHaveBeenCalled()
       })
 
       it('does not save the submitted value', async () => {
