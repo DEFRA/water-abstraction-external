@@ -65,5 +65,15 @@ describe('Users - Record Password Attempt DAL', () => {
         }
       ])
     })
+
+    it('returns the attempts for today', async () => {
+      const result = await RecordPasswordAttemptDal(userId)
+
+      expect(result).toEqual({
+        attempts: 1,
+        id: userReauthentication.id,
+        userId
+      })
+    })
   })
 })

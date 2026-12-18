@@ -14,10 +14,10 @@ import { generateUUID } from 'water-abstraction-engine/lib/general.lib.js'
  *
  * @param {number} userId - The user ID (integer not UUID) of the user
  *
- * @returns {Promise<number>} the number of attempts recorded for the user today
+ * @returns {Promise<object>} the user's `attempts` for today
  */
 export default async function recordPasswordAttemptDal(userId) {
-  const { attempts } = await UserReauthenticationModel.query()
+  return UserReauthenticationModel.query()
     .insert({
       attempts: 0,
       id: generateUUID(),
@@ -29,7 +29,5 @@ export default async function recordPasswordAttemptDal(userId) {
       attempts: UserReauthenticationModel.raw('user_reauthentications.attempts + 1'),
       updatedAt: UserReauthenticationModel.raw('NOW()')
     })
-    .returning('attempts')
-
-  return attempts
+    .returning(['attempts', 'id'])
 }

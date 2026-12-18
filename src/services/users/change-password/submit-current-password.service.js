@@ -13,32 +13,45 @@ import RecordPasswordAttemptDal from '../../../dal/users/record-password-attempt
 import ResetPasswordAttemptsDal from '../../../dal/users/reset-password-attempts.dal.js'
 import VerifyPasswordService from '../verify-password.service.js'
 
+const MAX_ATTEMPTS = 10
+
 /**
  * Orchestrates validating the data for the '/users/change-password/{sessionId}/current-password' page
  *
- * The submitted password is compared against the hashed password saved against the user's account. Each comparison is
- * recorded as an attempt. As legacy does, a password that could not be valid is rejected without counting as one, and the
- * attempts are reset when the password matches.
+ * The submitted password is compared against the hashed password saved against the user's account and validated. Each
+ * submission is then recorded as an attempt.
+ *
+ * Once the user has gone over the maximum number of attempts for the day they are locked out, whatever the result of the
+ * validation. Otherwise the validation errors are returned, or the attempts are reset when the password matches.
+ *
+ * We have changed some legacy behaviour:
+ *
+ * - Every submission counts as an attempt. Legacy did not count a password that was blank or could not be valid
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
  * @param {object} auth - The auth object taken from `request.auth` containing user details
  *
- * @returns {Promise<object>} The data formatted for the view template
+ * @returns {Promise<object>} The redirect URL, or the data formatted for the view template with errors
  */
 export default async function submitCurrentPasswordService(sessionId, payload, auth) {
   const session = await FetchSessionDal(sessionId)
 
-  const passwordMatches = await _passwordMatches(payload, auth.credentials.user)
+  const { user } = auth.credentials
 
-  const validationResult = _validate(payload, passwordMatches)
+  const validationResult = await _validate(payload, user.id)
+
+  const { attempts } = await RecordPasswordAttemptDal(user.userId)
+
+  if (attempts > MAX_ATTEMPTS) {
+    return { redirectUrl: '/ext/users/change-password/locked' }
+  }
 
   if (!validationResult) {
-    await ResetPasswordAttemptsDal(auth.credentials.user.userId)
-
+    await ResetPasswordAttemptsDal(user.userId)
     await _save(session, payload)
 
-    return {}
+    return { redirectUrl: `/ext/users/change-password/${sessionId}/new-password` }
   }
 
   const pageData = CurrentPasswordPresenter(session)
@@ -49,23 +62,17 @@ export default async function submitCurrentPasswordService(sessionId, payload, a
   }
 }
 
-async function _passwordMatches(payload, user) {
-  const invalidPassword = _validate(payload, true)
-
-  if (invalidPassword) {
-    return false
-  }
-
-  await RecordPasswordAttemptDal(user.userId)
-
-  return VerifyPasswordService(user.id, payload.password)
-}
-
 async function _save(session, payload) {
   return session.$update()
 }
 
-function _validate(payload, passwordMatches) {
+async function _validate(payload, userId) {
+  let passwordMatches = false
+
+  if (payload.password) {
+    passwordMatches = await VerifyPasswordService(userId, payload.password)
+  }
+
   const validationResult = CurrentPasswordValidator(payload, passwordMatches)
 
   return formatValidationResult(validationResult)

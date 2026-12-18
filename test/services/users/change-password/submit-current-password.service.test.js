@@ -23,6 +23,7 @@ describe('Users - Change Password - Submit Current Password Service', () => {
   let session
   let sessionData
   let user
+  let userReauthentication
   let verifyPasswordStub
 
   beforeEach(() => {
@@ -33,10 +34,12 @@ describe('Users - Change Password - Submit Current Password Service', () => {
     payload = { password: 'Password1!' }
     sessionData = {}
 
+    userReauthentication = { attempts: 0, id: generateUUID(), userId: user.userId }
+
     session = SessionModelStub(sessionData)
 
     vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
-    recordPasswordAttemptStub = vi.spyOn(RecordPasswordAttemptDal, 'default').mockResolvedValue(0)
+    recordPasswordAttemptStub = vi.spyOn(RecordPasswordAttemptDal, 'default').mockResolvedValue(userReauthentication)
     resetPasswordAttemptsStub = vi.spyOn(ResetPasswordAttemptsDal, 'default').mockResolvedValue()
     verifyPasswordStub = vi.spyOn(VerifyPasswordService, 'default').mockResolvedValue(true)
   })
@@ -73,7 +76,57 @@ describe('Users - Change Password - Submit Current Password Service', () => {
     it('continues the journey', async () => {
       const result = await SubmitCurrentPasswordService(session.id, payload, auth)
 
-      expect(result).toEqual({})
+      expect(result).toEqual({ redirectUrl: `/ext/users/change-password/${session.id}/new-password` })
+    })
+  })
+
+  describe('when the user has not gone over the maximum number of attempts', () => {
+    beforeEach(() => {
+      userReauthentication.attempts = 10
+    })
+
+    it('does not lock the user out', async () => {
+      const result = await SubmitCurrentPasswordService(session.id, payload, auth)
+
+      expect(result).toEqual({ redirectUrl: `/ext/users/change-password/${session.id}/new-password` })
+    })
+  })
+
+  describe('when the user has gone over the maximum number of attempts', () => {
+    beforeEach(() => {
+      userReauthentication.attempts = 11
+    })
+
+    it('locks the user out', async () => {
+      const result = await SubmitCurrentPasswordService(session.id, payload, auth)
+
+      expect(result).toEqual({ redirectUrl: '/ext/users/change-password/locked' })
+    })
+
+    it('does not reset the attempts', async () => {
+      await SubmitCurrentPasswordService(session.id, payload, auth)
+
+      expect(resetPasswordAttemptsStub).not.toHaveBeenCalled()
+    })
+
+    it('does not save the submitted value', async () => {
+      await SubmitCurrentPasswordService(session.id, payload, auth)
+
+      expect(session.$update).not.toHaveBeenCalled()
+    })
+
+    describe("and the password does not match the one saved against the user's account", () => {
+      beforeEach(() => {
+        payload = { password: 'Password2!' }
+
+        verifyPasswordStub.mockResolvedValue(false)
+      })
+
+      it('locks the user out', async () => {
+        const result = await SubmitCurrentPasswordService(session.id, payload, auth)
+
+        expect(result).toEqual({ redirectUrl: '/ext/users/change-password/locked' })
+      })
     })
   })
 
@@ -81,6 +134,12 @@ describe('Users - Change Password - Submit Current Password Service', () => {
     describe('because no password was entered', () => {
       beforeEach(() => {
         payload = {}
+      })
+
+      it('records the attempt', async () => {
+        await SubmitCurrentPasswordService(session.id, payload, auth)
+
+        expect(recordPasswordAttemptStub).toHaveBeenCalledWith(user.userId)
       })
 
       it('does not verify the password', async () => {
@@ -116,12 +175,37 @@ describe('Users - Change Password - Submit Current Password Service', () => {
     describe('because the password could not be valid', () => {
       beforeEach(() => {
         payload = { password: 'password' }
+
+        verifyPasswordStub.mockResolvedValue(false)
       })
 
-      it('does not record an attempt', async () => {
+      it('records the attempt', async () => {
         await SubmitCurrentPasswordService(session.id, payload, auth)
 
-        expect(recordPasswordAttemptStub).not.toHaveBeenCalled()
+        expect(recordPasswordAttemptStub).toHaveBeenCalledWith(user.userId)
+      })
+
+      it('returns page data for the view, with errors', async () => {
+        const result = await SubmitCurrentPasswordService(session.id, payload, auth)
+
+        expect(result).toEqual({
+          backLink: {
+            href: '/account',
+            text: 'Back'
+          },
+          error: {
+            errorList: [
+              {
+                href: '#password',
+                text: 'Check your password'
+              }
+            ],
+            password: {
+              text: 'Check your password'
+            }
+          },
+          pageTitle: 'For security, confirm your password first'
+        })
       })
     })
 
