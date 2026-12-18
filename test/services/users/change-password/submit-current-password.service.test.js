@@ -23,6 +23,7 @@ describe('Users - Change Password - Submit Current Password Service', () => {
   let session
   let sessionData
   let user
+  let userReauthentication
   let verifyPasswordStub
 
   beforeEach(() => {
@@ -33,10 +34,12 @@ describe('Users - Change Password - Submit Current Password Service', () => {
     payload = { password: 'Password1!' }
     sessionData = {}
 
+    userReauthentication = { attempts: 0, id: generateUUID(), userId: user.userId }
+
     session = SessionModelStub(sessionData)
 
     vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
-    recordPasswordAttemptStub = vi.spyOn(RecordPasswordAttemptDal, 'default').mockResolvedValue({ attempts: 0 })
+    recordPasswordAttemptStub = vi.spyOn(RecordPasswordAttemptDal, 'default').mockResolvedValue(userReauthentication)
     resetPasswordAttemptsStub = vi.spyOn(ResetPasswordAttemptsDal, 'default').mockResolvedValue()
     verifyPasswordStub = vi.spyOn(VerifyPasswordService, 'default').mockResolvedValue(true)
   })
@@ -79,7 +82,7 @@ describe('Users - Change Password - Submit Current Password Service', () => {
 
   describe('when the user is on their last attempt of the day', () => {
     beforeEach(() => {
-      recordPasswordAttemptStub.mockResolvedValue({ attempts: 10 })
+      recordPasswordAttemptStub.mockResolvedValue({ ...userReauthentication, attempts: 10 })
     })
 
     it('continues the journey', async () => {
@@ -91,7 +94,7 @@ describe('Users - Change Password - Submit Current Password Service', () => {
 
   describe('when the user has made too many attempts', () => {
     beforeEach(() => {
-      recordPasswordAttemptStub.mockResolvedValue({ attempts: 11 })
+      recordPasswordAttemptStub.mockResolvedValue({ ...userReauthentication, attempts: 11 })
     })
 
     it('locks the user out', async () => {
