@@ -14,13 +14,11 @@ import ServerConfig from 'water-abstraction-engine/config/server.config.js'
  * @returns {object} the data needed to create the notification
  */
 export default function passwordLockedNotificationPresenter(email, resetGuid) {
-  const { external } = ServerConfig.domains
-
   return {
     messageRef: 'password_locked_email',
     messageType: 'email',
     personalisation: {
-      reset_url: `${external}/ext/users/reset-password/change-password/setup/${resetGuid}`
+      reset_url: `${ServerConfig.domains.external}/ext/users/reset-password/change-password/setup/${resetGuid}`
     },
     recipient: email
   }

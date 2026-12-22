@@ -1,5 +1,5 @@
 // Test framework
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
 import UserHelper from 'water-abstraction-engine/test/helpers/user.helper.js'
@@ -31,6 +31,11 @@ describe('Users - Reset Bad Logins DAL', () => {
 
   afterEach(() => {
     vi.useRealTimers()
+  })
+
+  afterAll(async () => {
+    await user.$query().delete()
+    await otherUser.$query().delete()
   })
 
   describe('when called', () => {
