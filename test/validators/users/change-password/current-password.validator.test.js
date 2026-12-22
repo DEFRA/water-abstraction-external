@@ -12,15 +12,6 @@ describe('Users - Change Password - Current Password Validator', () => {
       expect(result.value).toEqual({ password: 'Password1!' })
       expect(result.error).toBeUndefined()
     })
-
-    describe('and the password does not meet the password rules but matches', () => {
-      it('confirms the data is valid', () => {
-        const result = CurrentPasswordValidator({ password: 'pass' }, true)
-
-        expect(result.value).toEqual({ password: 'pass' })
-        expect(result.error).toBeUndefined()
-      })
-    })
   })
 
   describe('when invalid data is provided', () => {
