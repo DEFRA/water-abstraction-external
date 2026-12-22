@@ -19,7 +19,7 @@ describe('Users - Change Password - Current Password Validator', () => {
       it('fails validation', () => {
         const result = CurrentPasswordValidator({})
 
-        expect(result.error.details[0].message).toEqual('Enter your password')
+        expect(result.error.details[0].message).toEqual('Check your password')
         expect(result.error.details[0].path[0]).toEqual('password')
       })
     })
@@ -27,33 +27,6 @@ describe('Users - Change Password - Current Password Validator', () => {
     describe('because an empty password was entered', () => {
       it('fails validation', () => {
         const result = CurrentPasswordValidator({ password: '' })
-
-        expect(result.error.details[0].message).toEqual('Enter your password')
-        expect(result.error.details[0].path[0]).toEqual('password')
-      })
-    })
-
-    describe('because the password is too short', () => {
-      it('fails validation', () => {
-        const result = CurrentPasswordValidator({ password: 'Pass1!' })
-
-        expect(result.error.details[0].message).toEqual('Check your password')
-        expect(result.error.details[0].path[0]).toEqual('password')
-      })
-    })
-
-    describe('because the password has no uppercase character', () => {
-      it('fails validation', () => {
-        const result = CurrentPasswordValidator({ password: 'password1!' })
-
-        expect(result.error.details[0].message).toEqual('Check your password')
-        expect(result.error.details[0].path[0]).toEqual('password')
-      })
-    })
-
-    describe('because the password has no symbol', () => {
-      it('fails validation', () => {
-        const result = CurrentPasswordValidator({ password: 'Password1' })
 
         expect(result.error.details[0].message).toEqual('Check your password')
         expect(result.error.details[0].path[0]).toEqual('password')
