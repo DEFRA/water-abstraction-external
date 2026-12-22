@@ -73,11 +73,10 @@ describe('Users - Change Password - New Password Service', () => {
       expect(updateUserPasswordStub).not.toHaveBeenCalled()
     })
 
-    it('throws an exception', async () => {
-      await expect(SubmitNewPasswordService(session.id, payload, auth)).rejects.toMatchObject({
-        isBoom: true,
-        output: { statusCode: 404 }
-      })
+    it('throws an error', async () => {
+      await expect(SubmitNewPasswordService(session.id, payload, auth)).rejects.toThrow(
+        'Current password not confirmed'
+      )
     })
   })
 

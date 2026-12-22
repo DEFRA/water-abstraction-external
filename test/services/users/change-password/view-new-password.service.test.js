@@ -45,11 +45,8 @@ describe('Users - Change Password - New Password Service', () => {
       FetchSessionDal.default.mockResolvedValue(session)
     })
 
-    it('throws an exception', async () => {
-      await expect(ViewNewPasswordService(session.id)).rejects.toMatchObject({
-        isBoom: true,
-        output: { statusCode: 404 }
-      })
+    it('throws an error', async () => {
+      await expect(ViewNewPasswordService(session.id)).rejects.toThrow('Current password not confirmed')
     })
   })
 })
