@@ -1,5 +1,5 @@
 // Test framework
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
 import UserHelper from 'water-abstraction-engine/test/helpers/user.helper.js'
@@ -33,6 +33,11 @@ describe('Users - Increment Bad Logins DAL', () => {
     vi.useRealTimers()
   })
 
+  afterAll(async () => {
+    await user.$query().delete()
+    await otherUser.$query().delete()
+  })
+
   describe('when called', () => {
     it('adds one to the bad logins for the user and returns the new count', async () => {
       const result = await IncrementBadLoginsDal(user.id)
@@ -63,6 +68,10 @@ describe('Users - Increment Bad Logins DAL', () => {
         badLogins: null,
         username: generateExternalEmailAddress()
       })
+    })
+
+    afterAll(async () => {
+      await userWithNoBadLogins.$query().delete()
     })
 
     it('sets the bad logins to one', async () => {
