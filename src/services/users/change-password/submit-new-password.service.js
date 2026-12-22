@@ -5,6 +5,7 @@
  */
 
 import Boom from 'water-abstraction-engine/wrappers/boom.wrapper.js'
+import DeleteSessionDal from 'water-abstraction-engine/dal/delete-session.dal.js'
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
@@ -17,8 +18,7 @@ import UpdateUserPasswordDal from '../../../dal/users/update-user-password.dal.j
  *
  * If the user has not confirmed their current password a 404 is thrown.
  *
- * If valid, the new password is saved against the signed in user's account. `passwordConfirmed` is then cleared in the
- * session, so the user has to confirm their password again before they can make another change.
+ * If valid, the new password is saved against the signed in user's account and the session is deleted.
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
@@ -39,7 +39,7 @@ export default async function submitNewPasswordService(sessionId, payload, auth)
     const { id: userId } = auth.credentials.user
 
     await UpdateUserPasswordDal(userId, payload.password)
-    await _save(session)
+    await DeleteSessionDal(sessionId)
 
     return {}
   }
@@ -50,12 +50,6 @@ export default async function submitNewPasswordService(sessionId, payload, auth)
     error: validationResult,
     ...pageData
   }
-}
-
-async function _save(session) {
-  session.passwordConfirmed = false
-
-  return session.$update()
 }
 
 function _validate(payload) {

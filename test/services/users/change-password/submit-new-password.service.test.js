@@ -6,6 +6,7 @@ import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.j
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
+import * as DeleteSessionDal from 'water-abstraction-engine/dal/delete-session.dal.js'
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 import * as UpdateUserPasswordDal from '../../../../src/dal/users/update-user-password.dal.js'
@@ -15,6 +16,7 @@ import SubmitNewPasswordService from '../../../../src/services/users/change-pass
 
 describe('Users - Change Password - New Password Service', () => {
   let auth
+  let deleteSessionStub
   let payload
   let session
   let sessionData
@@ -31,6 +33,7 @@ describe('Users - Change Password - New Password Service', () => {
 
     session = SessionModelStub(sessionData)
 
+    deleteSessionStub = vi.spyOn(DeleteSessionDal, 'default').mockResolvedValue()
     vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
     updateUserPasswordStub = vi.spyOn(UpdateUserPasswordDal, 'default').mockResolvedValue()
   })
@@ -46,11 +49,10 @@ describe('Users - Change Password - New Password Service', () => {
       expect(updateUserPasswordStub).toHaveBeenCalledWith(userId, 'Password1!')
     })
 
-    it('clears that the password has been confirmed', async () => {
+    it('deletes the session', async () => {
       await SubmitNewPasswordService(session.id, payload, auth)
 
-      expect(session.passwordConfirmed).toBe(false)
-      expect(session.$update).toHaveBeenCalled()
+      expect(deleteSessionStub).toHaveBeenCalledWith(session.id)
     })
 
     it('continues the journey', async () => {
