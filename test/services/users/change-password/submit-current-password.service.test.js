@@ -160,11 +160,11 @@ describe('Users - Change Password - Submit Current Password Service', () => {
             errorList: [
               {
                 href: '#password',
-                text: 'Enter your password'
+                text: 'Check your password'
               }
             ],
             password: {
-              text: 'Enter your password'
+              text: 'Check your password'
             }
           },
           pageTitle: 'For security, confirm your password first'
