@@ -21,7 +21,7 @@ const MAX_ATTEMPTS = 10
  * The submitted password is compared against the hashed password saved against the user's account and validated. Each
  * submission is then recorded as an attempt.
  *
- * Once the user has gone over the maximum number of attempts for the day they are locked out, whatever the result of the
+ * Once the user has gone over the maximum number of attempts for the day they are signed out, whatever the result of the
  * validation. Otherwise the validation errors are returned, or the attempts are reset when the password matches.
  *
  * We have changed some legacy behaviour:
@@ -44,7 +44,7 @@ export default async function submitCurrentPasswordService(sessionId, payload, a
   const { attempts } = await RecordPasswordAttemptDal(user.userId)
 
   if (attempts > MAX_ATTEMPTS) {
-    return { redirectUrl: '/ext/users/change-password/locked' }
+    return { redirectUrl: '/signout' }
   }
 
   if (!validationResult) {
