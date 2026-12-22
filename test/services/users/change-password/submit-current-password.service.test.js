@@ -85,7 +85,7 @@ describe('Users - Change Password - Submit Current Password Service', () => {
       userReauthentication.attempts = 10
     })
 
-    it('does not lock the user out', async () => {
+    it('does not sign the user out', async () => {
       const result = await SubmitCurrentPasswordService(session.id, payload, auth)
 
       expect(result).toEqual({ redirectUrl: `/ext/users/change-password/${session.id}/new-password` })
@@ -97,10 +97,10 @@ describe('Users - Change Password - Submit Current Password Service', () => {
       userReauthentication.attempts = 11
     })
 
-    it('locks the user out', async () => {
+    it('signs the user out', async () => {
       const result = await SubmitCurrentPasswordService(session.id, payload, auth)
 
-      expect(result).toEqual({ redirectUrl: '/ext/users/change-password/locked' })
+      expect(result).toEqual({ redirectUrl: '/signout' })
     })
 
     it('does not reset the attempts', async () => {
@@ -122,10 +122,10 @@ describe('Users - Change Password - Submit Current Password Service', () => {
         verifyPasswordStub.mockResolvedValue(false)
       })
 
-      it('locks the user out', async () => {
+      it('signs the user out', async () => {
         const result = await SubmitCurrentPasswordService(session.id, payload, auth)
 
-        expect(result).toEqual({ redirectUrl: '/ext/users/change-password/locked' })
+        expect(result).toEqual({ redirectUrl: '/signout' })
       })
     })
   })
