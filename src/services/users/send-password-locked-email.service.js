@@ -6,8 +6,7 @@
 import CreateEmailRequest from 'water-abstraction-engine/requests/notify/create-email.request.js'
 import NotifyUpdatePresenter from 'water-abstraction-engine/presenters/notifications/notify-update.presenter.js'
 import UpdateNotificationDal from 'water-abstraction-engine/dal/notifications/update-notification.dal.js'
-
-const PASSWORD_LOCKED_EMAIL_TEMPLATE_ID = '985907b6-8930-4985-9d27-17369b07e22a'
+import { NOTIFY_TEMPLATES } from 'water-abstraction-engine/lib/notify-templates.lib.js'
 
 /**
  * Sends the password locked email to the user and records the result against the notification
@@ -18,7 +17,9 @@ export default async function sendPasswordLockedEmailService(notification) {
   try {
     const { personalisation, recipient } = notification
 
-    const notifyResult = await CreateEmailRequest(PASSWORD_LOCKED_EMAIL_TEMPLATE_ID, recipient, { personalisation })
+    const notifyResult = await CreateEmailRequest(NOTIFY_TEMPLATES.users.passwordLockedEmail, recipient, {
+      personalisation
+    })
 
     const sendResult = NotifyUpdatePresenter(notifyResult)
 
