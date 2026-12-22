@@ -45,10 +45,11 @@ describe('Users - Change Password - New Password Service', () => {
       FetchSessionDal.default.mockResolvedValue(session)
     })
 
-    it('redirects to the current password page', async () => {
-      const result = await ViewNewPasswordService(session.id)
-
-      expect(result).toEqual({ redirectUrl: `/ext/users/change-password/${session.id}/current-password` })
+    it('throws an exception', async () => {
+      await expect(ViewNewPasswordService(session.id)).rejects.toMatchObject({
+        isBoom: true,
+        output: { statusCode: 404 }
+      })
     })
   })
 })

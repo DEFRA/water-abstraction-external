@@ -141,21 +141,6 @@ describe('Users - Change password controller', () => {
         expect(response.statusCode).toEqual(HTTP_STATUS_OK)
         expect(response.payload).toContain('Change your password')
       })
-
-      describe('when the service returns a redirect URL', () => {
-        beforeEach(() => {
-          ViewNewPasswordService.default.mockResolvedValue({
-            redirectUrl: `/ext/users/change-password/${sessionId}/current-password`
-          })
-        })
-
-        it('redirects to the URL', async () => {
-          const response = await server.inject(options)
-
-          expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-          expect(response.headers.location).toEqual(`/ext/users/change-password/${sessionId}/current-password`)
-        })
-      })
     })
 
     describe('POST', () => {
@@ -165,9 +150,7 @@ describe('Users - Change password controller', () => {
 
       describe('when a request is valid', () => {
         beforeEach(() => {
-          vi.spyOn(SubmitNewPasswordService, 'default').mockResolvedValue({
-            redirectUrl: '/ext/users/change-password/success'
-          })
+          vi.spyOn(SubmitNewPasswordService, 'default').mockResolvedValue({})
         })
 
         it('redirects to the next page', async () => {

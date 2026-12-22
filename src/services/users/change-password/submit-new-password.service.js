@@ -4,6 +4,7 @@
  * @module SubmitNewPasswordService
  */
 
+import Boom from 'water-abstraction-engine/wrappers/boom.wrapper.js'
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
@@ -14,7 +15,7 @@ import UpdateUserPasswordDal from '../../../dal/users/update-user-password.dal.j
 /**
  * Orchestrates validating the data for the '/users/change-password/{sessionId}/new-password' page
  *
- * If the user has not confirmed their current password they are redirected to the current password page.
+ * If the user has not confirmed their current password a 404 is thrown.
  *
  * If valid, the new password is saved against the signed in user's account. `passwordConfirmed` is then cleared in the
  * session, so the user has to confirm their password again before they can make another change.
@@ -23,22 +24,24 @@ import UpdateUserPasswordDal from '../../../dal/users/update-user-password.dal.j
  * @param {object} payload - The submitted form data
  * @param {object} auth - The auth object taken from `request.auth` containing user details
  *
- * @returns {Promise<object>} The redirect URL, or the data formatted for the view template with errors
+ * @returns {Promise<object>} The data formatted for the view template
  */
 export default async function submitNewPasswordService(sessionId, payload, auth) {
   const session = await FetchSessionDal(sessionId)
 
+  if (!session.passwordConfirmed) {
+    throw Boom.notFound('Current password not confirmed')
+  }
+
   const validationResult = _validate(payload)
 
-  if (!session.passwordConfirmed) {
-    return { redirectUrl: `/ext/users/change-password/${sessionId}/current-password` }
-  } else if (!validationResult) {
+  if (!validationResult) {
     const { id: userId } = auth.credentials.user
 
     await UpdateUserPasswordDal(userId, payload.password)
     await _save(session)
 
-    return { redirectUrl: '/ext/users/change-password/success' }
+    return {}
   }
 
   const pageData = NewPasswordPresenter(payload?.confirmPassword, payload?.password)

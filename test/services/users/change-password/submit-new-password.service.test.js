@@ -56,7 +56,7 @@ describe('Users - Change Password - New Password Service', () => {
     it('continues the journey', async () => {
       const result = await SubmitNewPasswordService(session.id, payload, auth)
 
-      expect(result).toEqual({ redirectUrl: '/ext/users/change-password/success' })
+      expect(result).toEqual({})
     })
   })
 
@@ -68,15 +68,16 @@ describe('Users - Change Password - New Password Service', () => {
     })
 
     it("does not save the new password against the signed in user's account", async () => {
-      await SubmitNewPasswordService(session.id, payload, auth)
+      await expect(SubmitNewPasswordService(session.id, payload, auth)).rejects.toThrow()
 
       expect(updateUserPasswordStub).not.toHaveBeenCalled()
     })
 
-    it('redirects to the current password page', async () => {
-      const result = await SubmitNewPasswordService(session.id, payload, auth)
-
-      expect(result).toEqual({ redirectUrl: `/ext/users/change-password/${session.id}/current-password` })
+    it('throws an exception', async () => {
+      await expect(SubmitNewPasswordService(session.id, payload, auth)).rejects.toMatchObject({
+        isBoom: true,
+        output: { statusCode: 404 }
+      })
     })
   })
 
