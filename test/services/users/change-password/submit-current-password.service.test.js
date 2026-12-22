@@ -64,9 +64,10 @@ describe('Users - Change Password - Submit Current Password Service', () => {
       expect(recordBadLoginStub).not.toHaveBeenCalled()
     })
 
-    it('saves the submitted value', async () => {
+    it('saves that the password has been confirmed', async () => {
       await SubmitCurrentPasswordService(session.id, payload, auth)
 
+      expect(session.passwordConfirmed).toBe(true)
       expect(session.$update).toHaveBeenCalled()
     })
 
@@ -138,9 +139,10 @@ describe('Users - Change Password - Submit Current Password Service', () => {
         expect(resetBadLoginsStub).not.toHaveBeenCalled()
       })
 
-      it('does not save the submitted value', async () => {
+      it('does not save that the password has been confirmed', async () => {
         await SubmitCurrentPasswordService(session.id, payload, auth)
 
+        expect(session.passwordConfirmed).toBeUndefined()
         expect(session.$update).not.toHaveBeenCalled()
       })
 

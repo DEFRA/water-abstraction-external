@@ -27,7 +27,7 @@ describe('Users - Change Password - New Password Service', () => {
     auth = { credentials: { user: { id: userId } } }
 
     payload = { confirmPassword: 'Password1!', password: 'Password1!' }
-    sessionData = {}
+    sessionData = { passwordConfirmed: true }
 
     session = SessionModelStub(sessionData)
 
@@ -46,16 +46,37 @@ describe('Users - Change Password - New Password Service', () => {
       expect(updateUserPasswordStub).toHaveBeenCalledWith(userId, 'Password1!')
     })
 
-    it('saves the submitted value', async () => {
+    it('clears that the password has been confirmed', async () => {
       await SubmitNewPasswordService(session.id, payload, auth)
 
+      expect(session.passwordConfirmed).toBe(false)
       expect(session.$update).toHaveBeenCalled()
     })
 
     it('continues the journey', async () => {
       const result = await SubmitNewPasswordService(session.id, payload, auth)
 
-      expect(result).toEqual({})
+      expect(result).toEqual({ redirectUrl: '/ext/users/change-password/success' })
+    })
+  })
+
+  describe('when the current password has not been confirmed', () => {
+    beforeEach(() => {
+      session = SessionModelStub({})
+
+      FetchSessionDal.default.mockResolvedValue(session)
+    })
+
+    it("does not save the new password against the signed in user's account", async () => {
+      await SubmitNewPasswordService(session.id, payload, auth)
+
+      expect(updateUserPasswordStub).not.toHaveBeenCalled()
+    })
+
+    it('redirects to the current password page', async () => {
+      const result = await SubmitNewPasswordService(session.id, payload, auth)
+
+      expect(result).toEqual({ redirectUrl: `/ext/users/change-password/${session.id}/current-password` })
     })
   })
 
