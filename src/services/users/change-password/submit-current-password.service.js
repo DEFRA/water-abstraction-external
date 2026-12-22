@@ -9,24 +9,23 @@ import { formatValidationResult } from 'water-abstraction-engine/presenters/base
 
 import CurrentPasswordPresenter from '../../../presenters/users/change-password/current-password.presenter.js'
 import CurrentPasswordValidator from '../../../validators/users/change-password/current-password.validator.js'
-import RecordPasswordAttemptDal from '../../../dal/users/record-password-attempt.dal.js'
-import ResetPasswordAttemptsDal from '../../../dal/users/reset-password-attempts.dal.js'
+import RecordBadLoginService from '../record-bad-login.service.js'
+import ResetBadLoginsDal from '../../../dal/users/reset-bad-logins.dal.js'
 import VerifyPasswordService from '../verify-password.service.js'
-
-const MAX_ATTEMPTS = 10
 
 /**
  * Orchestrates validating the data for the '/users/change-password/{sessionId}/current-password' page
  *
- * The submitted password is compared against the hashed password saved against the user's account and validated. Each
- * submission is then recorded as an attempt.
+ * The submitted password is compared against the hashed password saved against the user's account. When it matches,
+ * the user's bad logins are reset and they continue to the new password page.
  *
- * Once the user has gone over the maximum number of attempts for the day they are signed out, whatever the result of the
- * validation. Otherwise the validation errors are returned, or the attempts are reset when the password matches.
+ * When it does not match, a bad login is recorded against the user using `RecordBadLoginService`. This is the same
+ * counter legacy uses when signing in. If it locks the account the user is signed out. Otherwise the validation errors
+ * are returned.
  *
  * We have changed some legacy behaviour:
  *
- * - Every submission counts as an attempt. Legacy did not count a password that was blank or could not be valid
+ * - Legacy limited confirm password attempts to 10 a day and kept the user signed in. We lock the account instead
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
@@ -41,17 +40,17 @@ export default async function submitCurrentPasswordService(sessionId, payload, a
 
   const validationResult = await _validate(payload, user.id)
 
-  const { attempts } = await RecordPasswordAttemptDal(user.userId)
-
-  if (attempts > MAX_ATTEMPTS) {
-    return { redirectUrl: '/signout' }
-  }
-
   if (!validationResult) {
-    await ResetPasswordAttemptsDal(user.userId)
+    await ResetBadLoginsDal(user.id)
     await _save(session, payload)
 
     return { redirectUrl: `/ext/users/change-password/${sessionId}/new-password` }
+  }
+
+  const locked = await RecordBadLoginService(user.id, user.username)
+
+  if (locked) {
+    return { redirectUrl: '/signout' }
   }
 
   const pageData = CurrentPasswordPresenter(session)
