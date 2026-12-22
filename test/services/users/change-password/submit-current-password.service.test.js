@@ -8,8 +8,8 @@ import { generateUserId, generateUUID } from 'water-abstraction-engine/test/gene
 // Things we need to stub
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
-import * as RecordPasswordAttemptDal from '../../../../src/dal/users/record-password-attempt.dal.js'
-import * as ResetPasswordAttemptsDal from '../../../../src/dal/users/reset-password-attempts.dal.js'
+import * as RecordBadLoginService from '../../../../src/services/users/record-bad-login.service.js'
+import * as ResetBadLoginsDal from '../../../../src/dal/users/reset-bad-logins.dal.js'
 import * as VerifyPasswordService from '../../../../src/services/users/verify-password.service.js'
 
 // Thing under test
@@ -17,30 +17,27 @@ import SubmitCurrentPasswordService from '../../../../src/services/users/change-
 
 describe('Users - Change Password - Submit Current Password Service', () => {
   let auth
+  let recordBadLoginStub
   let payload
-  let recordPasswordAttemptStub
-  let resetPasswordAttemptsStub
+  let resetBadLoginsStub
   let session
   let sessionData
   let user
-  let userReauthentication
   let verifyPasswordStub
 
   beforeEach(() => {
-    user = { id: generateUUID(), userId: generateUserId() }
+    user = { id: generateUUID(), userId: generateUserId(), username: 'licences@bigfarm.co.uk' }
 
     auth = { credentials: { user } }
 
     payload = { password: 'Password1!' }
     sessionData = {}
 
-    userReauthentication = { attempts: 0, id: generateUUID(), userId: user.userId }
-
     session = SessionModelStub(sessionData)
 
     vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
-    recordPasswordAttemptStub = vi.spyOn(RecordPasswordAttemptDal, 'default').mockResolvedValue(userReauthentication)
-    resetPasswordAttemptsStub = vi.spyOn(ResetPasswordAttemptsDal, 'default').mockResolvedValue()
+    recordBadLoginStub = vi.spyOn(RecordBadLoginService, 'default').mockResolvedValue(false)
+    resetBadLoginsStub = vi.spyOn(ResetBadLoginsDal, 'default').mockResolvedValue()
     verifyPasswordStub = vi.spyOn(VerifyPasswordService, 'default').mockResolvedValue(true)
   })
 
@@ -55,16 +52,16 @@ describe('Users - Change Password - Submit Current Password Service', () => {
       expect(verifyPasswordStub).toHaveBeenCalledWith(user.id, 'Password1!')
     })
 
-    it('records the attempt', async () => {
+    it('resets the bad logins', async () => {
       await SubmitCurrentPasswordService(session.id, payload, auth)
 
-      expect(recordPasswordAttemptStub).toHaveBeenCalledWith(user.userId)
+      expect(resetBadLoginsStub).toHaveBeenCalledWith(user.id)
     })
 
-    it('resets the attempts', async () => {
+    it('does not record a bad login', async () => {
       await SubmitCurrentPasswordService(session.id, payload, auth)
 
-      expect(resetPasswordAttemptsStub).toHaveBeenCalledWith(user.userId)
+      expect(recordBadLoginStub).not.toHaveBeenCalled()
     })
 
     it('saves the submitted value', async () => {
@@ -80,66 +77,10 @@ describe('Users - Change Password - Submit Current Password Service', () => {
     })
   })
 
-  describe('when the user has not gone over the maximum number of attempts', () => {
-    beforeEach(() => {
-      userReauthentication.attempts = 10
-    })
-
-    it('does not sign the user out', async () => {
-      const result = await SubmitCurrentPasswordService(session.id, payload, auth)
-
-      expect(result).toEqual({ redirectUrl: `/ext/users/change-password/${session.id}/new-password` })
-    })
-  })
-
-  describe('when the user has gone over the maximum number of attempts', () => {
-    beforeEach(() => {
-      userReauthentication.attempts = 11
-    })
-
-    it('signs the user out', async () => {
-      const result = await SubmitCurrentPasswordService(session.id, payload, auth)
-
-      expect(result).toEqual({ redirectUrl: '/signout' })
-    })
-
-    it('does not reset the attempts', async () => {
-      await SubmitCurrentPasswordService(session.id, payload, auth)
-
-      expect(resetPasswordAttemptsStub).not.toHaveBeenCalled()
-    })
-
-    it('does not save the submitted value', async () => {
-      await SubmitCurrentPasswordService(session.id, payload, auth)
-
-      expect(session.$update).not.toHaveBeenCalled()
-    })
-
-    describe("and the password does not match the one saved against the user's account", () => {
-      beforeEach(() => {
-        payload = { password: 'Password2!' }
-
-        verifyPasswordStub.mockResolvedValue(false)
-      })
-
-      it('signs the user out', async () => {
-        const result = await SubmitCurrentPasswordService(session.id, payload, auth)
-
-        expect(result).toEqual({ redirectUrl: '/signout' })
-      })
-    })
-  })
-
   describe('when validation fails', () => {
     describe('because no password was entered', () => {
       beforeEach(() => {
         payload = {}
-      })
-
-      it('records the attempt', async () => {
-        await SubmitCurrentPasswordService(session.id, payload, auth)
-
-        expect(recordPasswordAttemptStub).toHaveBeenCalledWith(user.userId)
       })
 
       it('does not verify the password', async () => {
@@ -148,41 +89,10 @@ describe('Users - Change Password - Submit Current Password Service', () => {
         expect(verifyPasswordStub).not.toHaveBeenCalled()
       })
 
-      it('returns page data for the view, with errors', async () => {
-        const result = await SubmitCurrentPasswordService(session.id, payload, auth)
-
-        expect(result).toEqual({
-          backLink: {
-            href: '/account',
-            text: 'Back'
-          },
-          error: {
-            errorList: [
-              {
-                href: '#password',
-                text: 'Check your password'
-              }
-            ],
-            password: {
-              text: 'Check your password'
-            }
-          },
-          pageTitle: 'For security, confirm your password first'
-        })
-      })
-    })
-
-    describe('because the password could not be valid', () => {
-      beforeEach(() => {
-        payload = { password: 'password' }
-
-        verifyPasswordStub.mockResolvedValue(false)
-      })
-
-      it('records the attempt', async () => {
+      it('records a bad login', async () => {
         await SubmitCurrentPasswordService(session.id, payload, auth)
 
-        expect(recordPasswordAttemptStub).toHaveBeenCalledWith(user.userId)
+        expect(recordBadLoginStub).toHaveBeenCalledWith(user.id, 'licences@bigfarm.co.uk')
       })
 
       it('returns page data for the view, with errors', async () => {
@@ -216,16 +126,16 @@ describe('Users - Change Password - Submit Current Password Service', () => {
         verifyPasswordStub.mockResolvedValue(false)
       })
 
-      it('records the attempt', async () => {
+      it('records a bad login', async () => {
         await SubmitCurrentPasswordService(session.id, payload, auth)
 
-        expect(recordPasswordAttemptStub).toHaveBeenCalledWith(user.userId)
+        expect(recordBadLoginStub).toHaveBeenCalledWith(user.id, 'licences@bigfarm.co.uk')
       })
 
-      it('does not reset the attempts', async () => {
+      it('does not reset the bad logins', async () => {
         await SubmitCurrentPasswordService(session.id, payload, auth)
 
-        expect(resetPasswordAttemptsStub).not.toHaveBeenCalled()
+        expect(resetBadLoginsStub).not.toHaveBeenCalled()
       })
 
       it('does not save the submitted value', async () => {
@@ -254,6 +164,18 @@ describe('Users - Change Password - Submit Current Password Service', () => {
             }
           },
           pageTitle: 'For security, confirm your password first'
+        })
+      })
+
+      describe('and the account is locked', () => {
+        beforeEach(() => {
+          recordBadLoginStub.mockResolvedValue(true)
+        })
+
+        it('signs the user out', async () => {
+          const result = await SubmitCurrentPasswordService(session.id, payload, auth)
+
+          expect(result).toEqual({ redirectUrl: '/signout' })
         })
       })
     })
