@@ -23,7 +23,7 @@ export default async function authService(_request, session) {
   const { userId, company } = session
 
   const user = await FetchUserAuthDetailsDal(userId)
-  const scope = _scope(user, company.id)
+  const scope = _scope(user, company?.id)
   const permission = _permission(scope)
 
   return { credentials: { permission, scope, user }, isValid: !!user }

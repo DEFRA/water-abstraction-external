@@ -17,13 +17,6 @@ describe('Plugins - Auth Service', () => {
   let session
   let user
 
-  beforeEach(() => {
-    session = {
-      company: { id: generateUUID(), name: 'ACME Water Ltd' },
-      userId: generateUserId()
-    }
-  })
-
   afterEach(() => {
     vi.restoreAllMocks()
   })
@@ -43,6 +36,8 @@ describe('Plugins - Auth Service', () => {
 
     describe('but are not linked to any licences (have no roles)', () => {
       beforeEach(() => {
+        session = { userId: generateUserId() }
+
         vi.spyOn(FetchUserAuthDetails, 'default').mockResolvedValue(user)
       })
 
@@ -61,6 +56,13 @@ describe('Plugins - Auth Service', () => {
     })
 
     describe('and are linked to licences', () => {
+      beforeEach(() => {
+        session = {
+          company: { id: generateUUID(), name: 'ACME Water Ltd' },
+          userId: generateUserId()
+        }
+      })
+
       describe('as a "Basic access" user', () => {
         beforeEach(() => {
           user.licenceEntity.licenceEntityRoles.push({
@@ -111,7 +113,7 @@ describe('Plugins - Auth Service', () => {
         })
       })
 
-      describe('as a "Returns" user', () => {
+      describe('as a "Primary" user', () => {
         beforeEach(() => {
           // NOTE: When a user is a primary user, they typically also have a "user_returns" role, so we add both here to
           // test that the service correctly handles multiple roles.
