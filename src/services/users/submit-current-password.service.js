@@ -1,5 +1,5 @@
 /**
- * Orchestrates validating the data for the '/users/change-password/{sessionId}/current-password' page
+ * Orchestrates validating the data for the '/users/current-password/{sessionId}' page
  *
  * @module SubmitCurrentPasswordService
  */
@@ -7,17 +7,18 @@
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
-import CurrentPasswordPresenter from '../../../presenters/users/change-password/current-password.presenter.js'
-import CurrentPasswordValidator from '../../../validators/users/change-password/current-password.validator.js'
-import RecordBadLoginService from '../record-bad-login.service.js'
-import ResetBadLoginsDal from '../../../dal/users/reset-bad-logins.dal.js'
-import VerifyPasswordService from '../verify-password.service.js'
+import CurrentPasswordPresenter from '../../presenters/users/current-password.presenter.js'
+import CurrentPasswordValidator from '../../validators/users/current-password.validator.js'
+import RecordBadLoginService from './record-bad-login.service.js'
+import ResetBadLoginsDal from '../../dal/users/reset-bad-logins.dal.js'
+import VerifyPasswordService from './verify-password.service.js'
 
 /**
- * Orchestrates validating the data for the '/users/change-password/{sessionId}/current-password' page
+ * Orchestrates validating the data for the '/users/current-password/{sessionId}' page
  *
  * The submitted password is compared against the hashed password saved against the user's account. When it matches,
- * the user's bad logins are reset, `passwordConfirmed` is set in the session and they continue to the new password page.
+ * the user's bad logins are reset, `passwordConfirmed` is set in the session and they are sent to the session's
+ * `redirectUrl`. This is set by the journey that needs the password to be confirmed, when it creates the session.
  *
  * When it does not match, a bad login is recorded against the user using `RecordBadLoginService`. This is the same
  * counter legacy uses when signing in. If it locks the account the user is signed out. Otherwise the validation errors
@@ -45,7 +46,7 @@ export default async function submitCurrentPasswordService(sessionId, payload, a
     await ResetBadLoginsDal(user.id)
     await _save(session)
 
-    return { redirectUrl: `/ext/users/change-password/${sessionId}/new-password` }
+    return { redirectUrl: session.redirectUrl }
   }
 
   const locked = await RecordBadLoginService(user.id, user.username)

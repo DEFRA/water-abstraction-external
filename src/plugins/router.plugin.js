@@ -12,6 +12,7 @@ import LicencesAddRoutes from '../routes/licences/add.routes.js'
 import LicencesRegisterRoutes from '../routes/licences/register.routes.js'
 import UserChangeEmailRoutes from '../routes/users/change-email.routes.js'
 import UserChangePasswordRoutes from '../routes/users/change-password.routes.js'
+import UserCurrentPasswordRoutes from '../routes/users/current-password.routes.js'
 import UserRegisterRoutes from '../routes/users/register.routes.js'
 import UserResetPasswordRoutes from '../routes/users/reset-password.routes.js'
 
@@ -22,6 +23,7 @@ const routes = [
   ...LicencesRegisterRoutes,
   ...UserChangeEmailRoutes,
   ...UserChangePasswordRoutes,
+  ...UserCurrentPasswordRoutes,
   ...UserRegisterRoutes,
   ...UserResetPasswordRoutes
 ]

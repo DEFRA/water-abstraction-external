@@ -2,9 +2,9 @@
 import { describe, expect, it } from 'vitest'
 
 // Thing under test
-import CurrentPasswordValidator from '../../../../src/validators/users/change-password/current-password.validator.js'
+import CurrentPasswordValidator from '../../../src/validators/users/current-password.validator.js'
 
-describe('Users - Change Password - Current Password Validator', () => {
+describe('Users - Current Password Validator', () => {
   describe('when valid data is provided', () => {
     it('confirms the data is valid', () => {
       const result = CurrentPasswordValidator({ password: 'Password1!' }, true)

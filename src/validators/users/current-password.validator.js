@@ -1,5 +1,5 @@
 /**
- * Validates data submitted for the '/users/change-password/{sessionId}/current-password' page
+ * Validates data submitted for the '/users/current-password/{sessionId}' page
  *
  * @module CurrentPasswordValidator
  */
@@ -9,7 +9,7 @@ import Joi from 'water-abstraction-engine/wrappers/joi.wrapper.js'
 const CHECK_PASSWORD_MESSAGE = 'Check your password'
 
 /**
- * Validates data submitted for the '/users/change-password/{sessionId}/current-password' page
+ * Validates data submitted for the '/users/current-password/{sessionId}' page
  *
  * The only check is that the submitted password matches the one saved against the user's account. A blank or missing
  * password does not match, so every failure is rejected with 'Check your password'.

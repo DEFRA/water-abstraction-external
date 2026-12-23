@@ -2,9 +2,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 // Thing under test
-import CurrentPasswordPresenter from '../../../../src/presenters/users/change-password/current-password.presenter.js'
+import CurrentPasswordPresenter from '../../../src/presenters/users/current-password.presenter.js'
 
-describe('Users - Change Password - Current Password Presenter', () => {
+describe('Users - Current Password Presenter', () => {
   let session
 
   beforeEach(() => {

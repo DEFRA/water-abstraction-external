@@ -9,9 +9,7 @@ import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
 import * as InitiateSessionService from '../../../src/services/users/change-password/initiate-session.service.js'
-import * as SubmitCurrentPasswordService from '../../../src/services/users/change-password/submit-current-password.service.js'
 import * as SubmitNewPasswordService from '../../../src/services/users/change-password/submit-new-password.service.js'
-import * as ViewCurrentPasswordService from '../../../src/services/users/change-password/view-current-password.service.js'
 import * as ViewNewPasswordService from '../../../src/services/users/change-password/view-new-password.service.js'
 import * as ViewSuccessService from '../../../src/services/users/change-password/view-success.service.js'
 
@@ -57,69 +55,7 @@ describe('Users - Change password controller', () => {
         const response = await server.inject(options)
 
         expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-        expect(response.headers.location).toEqual(`/ext/users/change-password/${sessionId}/current-password`)
-      })
-    })
-  })
-
-  describe('/users/change-password/{sessionId}/current-password', () => {
-    describe('GET', () => {
-      beforeEach(() => {
-        options = _getRequestOptions(`/users/change-password/${sessionId}/current-password`)
-
-        vi.spyOn(ViewCurrentPasswordService, 'default').mockResolvedValue({
-          backLink: { href: '', text: 'Back' },
-          pageTitle: 'Enter your current password'
-        })
-      })
-
-      it('returns the page successfully', async () => {
-        const response = await server.inject(options)
-
-        expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-        expect(response.payload).toContain('Enter your current password')
-      })
-    })
-
-    describe('POST', () => {
-      beforeEach(() => {
-        options = postRequestOptions(`/users/change-password/${sessionId}/current-password`, {}, ['user'])
-      })
-
-      describe('when a request is valid', () => {
-        beforeEach(() => {
-          vi.spyOn(SubmitCurrentPasswordService, 'default').mockResolvedValue({
-            redirectUrl: `/ext/users/change-password/${sessionId}/new-password`
-          })
-        })
-
-        it('redirects to the next page', async () => {
-          const response = await server.inject(options)
-
-          expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-          expect(response.headers.location).toEqual(`/ext/users/change-password/${sessionId}/new-password`)
-        })
-      })
-
-      describe('when a request is invalid', () => {
-        beforeEach(() => {
-          vi.spyOn(SubmitCurrentPasswordService, 'default').mockResolvedValue({
-            backLink: { href: '', text: 'Back' },
-            error: {
-              errorList: [{ href: '#password', text: 'Error message' }],
-              password: { text: 'Error message' }
-            },
-            pageTitle: 'Enter your current password'
-          })
-        })
-
-        it('re-renders the page with an error message', async () => {
-          const response = await server.inject(options)
-
-          expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-          expect(response.payload).toContain('Enter your current password')
-          expect(response.payload).toContain('There is a problem')
-        })
+        expect(response.headers.location).toEqual(`/ext/users/current-password/${sessionId}`)
       })
     })
   })
