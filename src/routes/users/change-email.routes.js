@@ -4,9 +4,14 @@
  * @module UsersChangeEmailRoutes
  */
 
-import { submitNewEmail, viewNewEmail } from '../../controllers/users/change-email.controller.js'
+import { setup, submitNewEmail, viewNewEmail } from '../../controllers/users/change-email.controller.js'
 
 export default [
+  {
+    handler: setup,
+    method: 'GET',
+    path: '/users/change-email/setup'
+  },
   {
     handler: viewNewEmail,
     method: 'GET',

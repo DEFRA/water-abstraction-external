@@ -4,6 +4,7 @@
  * @module SubmitNewEmailService
  */
 
+import Boom from 'water-abstraction-engine/wrappers/boom.wrapper.js'
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
@@ -13,6 +14,8 @@ import NewEmailValidator from '../../../validators/users/change-email/new-email.
 /**
  * Orchestrates validating the data for the '/users/change-email/{sessionId}/new-email' page
  *
+ * If the user has not confirmed their current password a 404 is thrown.
+ *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
  *
@@ -20,6 +23,10 @@ import NewEmailValidator from '../../../validators/users/change-email/new-email.
  */
 export default async function submitNewEmailService(sessionId, payload) {
   const session = await FetchSessionDal(sessionId)
+
+  if (!session.passwordConfirmed) {
+    throw Boom.notFound('Current password not confirmed')
+  }
 
   const validationResult = _validate(payload)
 
