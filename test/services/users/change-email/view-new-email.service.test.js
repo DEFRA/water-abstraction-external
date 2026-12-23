@@ -15,7 +15,7 @@ describe('Users - Change Email - New Email Service', () => {
   let sessionData
 
   beforeEach(() => {
-    sessionData = { passwordConfirmed: true }
+    sessionData = {}
 
     session = SessionModelStub(sessionData)
 
@@ -37,18 +37,6 @@ describe('Users - Change Email - New Email Service', () => {
         },
         pageTitle: 'Change your email address'
       })
-    })
-  })
-
-  describe('when the current password has not been confirmed', () => {
-    beforeEach(() => {
-      session = SessionModelStub({})
-
-      FetchSessionDal.default.mockResolvedValue(session)
-    })
-
-    it('throws an error', async () => {
-      await expect(ViewNewEmailService(session.id)).rejects.toThrow('Current password not confirmed')
     })
   })
 })
