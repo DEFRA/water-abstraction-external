@@ -19,9 +19,11 @@ describe('Users - Submit Current Password Service', () => {
   let auth
   let recordBadLoginStub
   let payload
+  let redirectUrl
   let resetBadLoginsStub
   let session
   let sessionData
+  let sessionId
   let user
   let verifyPasswordStub
 
@@ -31,7 +33,10 @@ describe('Users - Submit Current Password Service', () => {
     auth = { credentials: { user } }
 
     payload = { password: 'Password1!' }
-    sessionData = { redirectUrl: '/ext/users/change-password/new-password' }
+
+    sessionId = generateUUID()
+    redirectUrl = `/ext/users/change-password/${sessionId}/new-password`
+    sessionData = { id: sessionId, redirectUrl }
 
     session = SessionModelStub(sessionData)
 
@@ -74,7 +79,7 @@ describe('Users - Submit Current Password Service', () => {
     it('continues the journey', async () => {
       const result = await SubmitCurrentPasswordService(session.id, payload, auth)
 
-      expect(result).toEqual({ redirectUrl: '/ext/users/change-password/new-password' })
+      expect(result).toEqual({ redirectUrl })
     })
   })
 
