@@ -15,7 +15,7 @@ describe('Users - Change Password - New Password Service', () => {
   let sessionData
 
   beforeEach(() => {
-    sessionData = {}
+    sessionData = { passwordConfirmed: true }
 
     session = SessionModelStub(sessionData)
 
@@ -35,6 +35,18 @@ describe('Users - Change Password - New Password Service', () => {
         pageTitle: 'Change your password',
         password: null
       })
+    })
+  })
+
+  describe('when the current password has not been confirmed', () => {
+    beforeEach(() => {
+      session = SessionModelStub({})
+
+      FetchSessionDal.default.mockResolvedValue(session)
+    })
+
+    it('throws an error', async () => {
+      await expect(ViewNewPasswordService(session.id)).rejects.toThrow('Current password not confirmed')
     })
   })
 })

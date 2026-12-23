@@ -17,7 +17,7 @@ import VerifyPasswordService from '../verify-password.service.js'
  * Orchestrates validating the data for the '/users/change-password/{sessionId}/current-password' page
  *
  * The submitted password is compared against the hashed password saved against the user's account. When it matches,
- * the user's bad logins are reset and they continue to the new password page.
+ * the user's bad logins are reset, `passwordConfirmed` is set in the session and they continue to the new password page.
  *
  * When it does not match, a bad login is recorded against the user using `RecordBadLoginService`. This is the same
  * counter legacy uses when signing in. If it locks the account the user is signed out. Otherwise the validation errors
@@ -26,6 +26,7 @@ import VerifyPasswordService from '../verify-password.service.js'
  * We have changed some legacy behaviour:
  *
  * - Legacy limited confirm password attempts to 10 a day and kept the user signed in. We lock the account instead
+ * - A blank password, or one that could not be valid, counts as a bad login. Legacy did not count them
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
@@ -42,7 +43,7 @@ export default async function submitCurrentPasswordService(sessionId, payload, a
 
   if (!validationResult) {
     await ResetBadLoginsDal(user.id)
-    await _save(session, payload)
+    await _save(session)
 
     return { redirectUrl: `/ext/users/change-password/${sessionId}/new-password` }
   }
@@ -61,7 +62,9 @@ export default async function submitCurrentPasswordService(sessionId, payload, a
   }
 }
 
-async function _save(session, payload) {
+async function _save(session) {
+  session.passwordConfirmed = true
+
   return session.$update()
 }
 
