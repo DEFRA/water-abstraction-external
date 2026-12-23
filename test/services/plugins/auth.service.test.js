@@ -111,7 +111,7 @@ describe('Plugins - Auth Service', () => {
         })
       })
 
-      describe('as a "Returns" user', () => {
+      describe('as a "Primary" user', () => {
         beforeEach(() => {
           // NOTE: When a user is a primary user, they typically also have a "user_returns" role, so we add both here to
           // test that the service correctly handles multiple roles.
