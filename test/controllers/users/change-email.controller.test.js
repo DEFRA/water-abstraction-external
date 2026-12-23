@@ -8,6 +8,7 @@ import { postRequestOptions } from 'water-abstraction-engine/test/general.js'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
+import * as InitiateSessionService from '../../../src/services/users/change-email/initiate-session.service.js'
 import * as SubmitNewEmailService from '../../../src/services/users/change-email/submit-new-email.service.js'
 import * as ViewNewEmailService from '../../../src/services/users/change-email/view-new-email.service.js'
 
@@ -39,6 +40,23 @@ describe('Users - Change email controller', () => {
 
   afterAll(async () => {
     await server.stop()
+  })
+
+  describe('/users/change-email/setup', () => {
+    describe('GET', () => {
+      beforeEach(() => {
+        options = _getRequestOptions('/users/change-email/setup')
+
+        vi.spyOn(InitiateSessionService, 'default').mockResolvedValue({ id: sessionId })
+      })
+
+      it('redirects to the "current-password" page', async () => {
+        const response = await server.inject(options)
+
+        expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
+        expect(response.headers.location).toEqual(`/ext/users/current-password/${sessionId}`)
+      })
+    })
   })
 
   describe('/users/change-email/{sessionId}/new-email', () => {
