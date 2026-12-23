@@ -1,0 +1,31 @@
+/**
+ * Controller for /users/change-email endpoints
+ *
+ * @module UsersChangeEmailController
+ */
+
+import SubmitNewEmailService from '../../services/users/change-email/submit-new-email.service.js'
+import ViewNewEmailService from '../../services/users/change-email/view-new-email.service.js'
+
+export async function submitNewEmail(request, h) {
+  const {
+    payload,
+    params: { sessionId }
+  } = request
+
+  const pageData = await SubmitNewEmailService(sessionId, payload)
+
+  if (pageData.error) {
+    return h.view('users/change-email/new-email.njk', pageData)
+  }
+
+  return h.redirect(`/ext/users/change-email/${sessionId}/verify-email`)
+}
+
+export async function viewNewEmail(request, h) {
+  const { sessionId } = request.params
+
+  const pageData = await ViewNewEmailService(sessionId)
+
+  return h.view('users/change-email/new-email.njk', pageData)
+}
