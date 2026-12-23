@@ -8,14 +8,14 @@ import { generateUserId, generateUUID } from 'water-abstraction-engine/test/gene
 // Things we need to stub
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
-import * as RecordBadLoginService from '../../../../src/services/users/record-bad-login.service.js'
-import * as ResetBadLoginsDal from '../../../../src/dal/users/reset-bad-logins.dal.js'
-import * as VerifyPasswordService from '../../../../src/services/users/verify-password.service.js'
+import * as RecordBadLoginService from '../../../src/services/users/record-bad-login.service.js'
+import * as ResetBadLoginsDal from '../../../src/dal/users/reset-bad-logins.dal.js'
+import * as VerifyPasswordService from '../../../src/services/users/verify-password.service.js'
 
 // Thing under test
-import SubmitCurrentPasswordService from '../../../../src/services/users/change-password/submit-current-password.service.js'
+import SubmitCurrentPasswordService from '../../../src/services/users/submit-current-password.service.js'
 
-describe('Users - Change Password - Submit Current Password Service', () => {
+describe('Users - Submit Current Password Service', () => {
   let auth
   let recordBadLoginStub
   let payload
@@ -31,7 +31,7 @@ describe('Users - Change Password - Submit Current Password Service', () => {
     auth = { credentials: { user } }
 
     payload = { password: 'Password1!' }
-    sessionData = {}
+    sessionData = { redirectUrl: '/redirect-url' }
 
     session = SessionModelStub(sessionData)
 
@@ -74,7 +74,7 @@ describe('Users - Change Password - Submit Current Password Service', () => {
     it('continues the journey', async () => {
       const result = await SubmitCurrentPasswordService(session.id, payload, auth)
 
-      expect(result).toEqual({ redirectUrl: `/ext/users/change-password/${session.id}/new-password` })
+      expect(result).toEqual({ redirectUrl: '/redirect-url' })
     })
   })
 

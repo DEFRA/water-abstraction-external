@@ -1,10 +1,10 @@
 /**
- * Formats data for the '/users/change-password/{sessionId}/current-password' page
+ * Formats data for the '/users/current-password/{sessionId}' page
  * @module CurrentPasswordPresenter
  */
 
 /**
- * Formats data for the '/users/change-password/{sessionId}/current-password' page
+ * Formats data for the '/users/current-password/{sessionId}' page
  *
  * @param {object} session - The session instance
  *

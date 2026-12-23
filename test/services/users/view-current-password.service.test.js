@@ -8,9 +8,9 @@ import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.j
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 // Thing under test
-import ViewCurrentPasswordService from '../../../../src/services/users/change-password/view-current-password.service.js'
+import ViewCurrentPasswordService from '../../../src/services/users/view-current-password.service.js'
 
-describe('Users - Change Password - View Current Password Service', () => {
+describe('Users - View Current Password Service', () => {
   let session
   let sessionData
 
