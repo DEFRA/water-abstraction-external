@@ -16,11 +16,12 @@ export async function setup(_request, h) {
 
 export async function submitNewEmail(request, h) {
   const {
+    auth,
     payload,
     params: { sessionId }
   } = request
 
-  const pageData = await SubmitNewEmailService(sessionId, payload)
+  const pageData = await SubmitNewEmailService(sessionId, payload, auth)
 
   if (pageData.error) {
     return h.view('users/change-email/new-email.njk', pageData)

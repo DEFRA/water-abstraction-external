@@ -11,12 +11,15 @@ import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal
 import SubmitNewEmailService from '../../../../src/services/users/change-email/submit-new-email.service.js'
 
 describe('Users - Change Email - New Email Service', () => {
+  let auth
   let payload
   let session
   let sessionData
 
   beforeEach(() => {
-    payload = { placeholder: 'change me' }
+    auth = { credentials: { user: { username: 'current@example.com' } } }
+
+    payload = { confirmEmail: 'new@example.com', email: 'new@example.com' }
     sessionData = {}
 
     session = SessionModelStub(sessionData)
@@ -30,14 +33,14 @@ describe('Users - Change Email - New Email Service', () => {
 
   describe('when called', () => {
     it('saves the submitted value', async () => {
-      await SubmitNewEmailService(session.id, payload)
+      await SubmitNewEmailService(session.id, payload, auth)
 
-      expect(session).toEqual(session)
+      expect(session.newEmail).toEqual('new@example.com')
       expect(session.$update).toHaveBeenCalled()
     })
 
     it('continues the journey', async () => {
-      const result = await SubmitNewEmailService(session.id, payload)
+      const result = await SubmitNewEmailService(session.id, payload, auth)
 
       expect(result).toEqual({})
     })
@@ -45,27 +48,29 @@ describe('Users - Change Email - New Email Service', () => {
 
   describe('when validation fails', () => {
     beforeEach(() => {
-      payload = {}
+      payload = { confirmEmail: 'current@example.com', email: 'current@example.com' }
     })
 
     it('returns page data for the view, with errors', async () => {
-      const result = await SubmitNewEmailService(session.id, payload)
+      const result = await SubmitNewEmailService(session.id, payload, auth)
 
       expect(result).toEqual({
         backLink: {
           href: '/account',
           text: 'Back'
         },
+        confirmEmail: 'current@example.com',
+        email: 'current@example.com',
         error: {
+          email: {
+            text: 'Enter a different email address to your current one'
+          },
           errorList: [
             {
-              href: '#placeholder',
-              text: '"placeholder" is required'
+              href: '#email',
+              text: 'Enter a different email address to your current one'
             }
-          ],
-          placeholder: {
-            text: '"placeholder" is required'
-          }
+          ]
         },
         pageTitle: 'Change your email address'
       })

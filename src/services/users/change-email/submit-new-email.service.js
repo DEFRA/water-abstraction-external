@@ -13,15 +13,18 @@ import NewEmailValidator from '../../../validators/users/change-email/new-email.
 /**
  * Orchestrates validating the data for the '/users/change-email/{sessionId}/new-email' page
  *
+ * If valid, the new email address is saved in the session.
+ *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
+ * @param {object} auth - The auth object taken from `request.auth` containing user details
  *
  * @returns {Promise<object>} The data formatted for the view template
  */
-export default async function submitNewEmailService(sessionId, payload) {
+export default async function submitNewEmailService(sessionId, payload, auth) {
   const session = await FetchSessionDal(sessionId)
 
-  const validationResult = _validate(payload)
+  const validationResult = _validate(payload, auth.credentials.user.username)
 
   if (!validationResult) {
     await _save(session, payload)
@@ -29,7 +32,7 @@ export default async function submitNewEmailService(sessionId, payload) {
     return {}
   }
 
-  const pageData = NewEmailPresenter(session)
+  const pageData = NewEmailPresenter(payload?.confirmEmail, payload?.email)
 
   return {
     error: validationResult,
@@ -38,11 +41,13 @@ export default async function submitNewEmailService(sessionId, payload) {
 }
 
 async function _save(session, payload) {
+  session.newEmail = payload.email
+
   return session.$update()
 }
 
-function _validate(payload) {
-  const validationResult = NewEmailValidator(payload)
+function _validate(payload, currentEmail) {
+  const validationResult = NewEmailValidator(payload, currentEmail)
 
   return formatValidationResult(validationResult)
 }
