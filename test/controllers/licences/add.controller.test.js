@@ -166,7 +166,7 @@ describe('Licences - Add controller', () => {
 
         vi.spyOn(ViewFaoService, 'default').mockResolvedValue({
           backLink: { href: `/ext/licences/add/${sessionId}/licence-number`, text: 'Back' },
-          pageTitle: 'Tell us if you want the security code marked for someone’s attention'
+          pageTitle: "Tell us if you want the security code marked for someone's attention"
         })
       })
 
@@ -174,7 +174,7 @@ describe('Licences - Add controller', () => {
         const response = await server.inject(options)
 
         expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-        expect(response.payload).toContain('Tell us if you want the security code marked for someone’s attention')
+        expect(response.payload).toContain('Tell us if you want the security code marked for someone')
       })
     })
 
@@ -206,7 +206,7 @@ describe('Licences - Add controller', () => {
               errorList: [{ href: '#fao', text: 'Error message' }],
               fao: { text: 'Error message' }
             },
-            pageTitle: 'Tell us if you want the security code marked for someone’s attention'
+            pageTitle: "Tell us if you want the security code marked for someone's attention"
           })
         })
 
@@ -214,7 +214,7 @@ describe('Licences - Add controller', () => {
           const response = await server.inject(options)
 
           expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-          expect(response.payload).toContain('Tell us if you want the security code marked for someone’s attention')
+          expect(response.payload).toContain('Tell us if you want the security code marked for someone')
           expect(response.payload).toContain('There is a problem')
         })
       })

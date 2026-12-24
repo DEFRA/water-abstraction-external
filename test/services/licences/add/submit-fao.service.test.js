@@ -198,7 +198,7 @@ describe('Licences - Add - Submit Fao Service', () => {
           fao: { text: 'Name and/or department must be 32 characters or less' }
         },
         fao: 'A name and department that is too long',
-        pageTitle: 'Tell us if you want the security code marked for someone’s attention'
+        pageTitle: "Tell us if you want the security code marked for someone's attention"
       })
     })
   })
