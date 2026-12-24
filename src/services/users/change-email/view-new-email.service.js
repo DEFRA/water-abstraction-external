@@ -16,9 +16,9 @@ import NewEmailPresenter from '../../../presenters/users/change-email/new-email.
  * @returns {Promise<object>} The data formatted for the view template
  */
 export default async function viewNewEmailService(sessionId) {
-  const session = await FetchSessionDal(sessionId)
+  await FetchSessionDal(sessionId)
 
-  const pageData = NewEmailPresenter(session)
+  const pageData = NewEmailPresenter()
 
   return {
     ...pageData

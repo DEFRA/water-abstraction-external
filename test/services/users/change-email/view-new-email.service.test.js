@@ -35,6 +35,8 @@ describe('Users - Change Email - New Email Service', () => {
           href: '/account',
           text: 'Back'
         },
+        confirmEmail: null,
+        email: null,
         pageTitle: 'Change your email address'
       })
     })
