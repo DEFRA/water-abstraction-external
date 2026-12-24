@@ -40,10 +40,11 @@ export async function submitCheck(request, h) {
 export async function submitFao(request, h) {
   const {
     payload,
-    params: { sessionId }
+    params: { sessionId },
+    yar
   } = request
 
-  const pageData = await SubmitFaoService(sessionId, payload)
+  const pageData = await SubmitFaoService(sessionId, payload, yar)
 
   if (pageData.error) {
     return h.view('licences/add/fao.njk', pageData)

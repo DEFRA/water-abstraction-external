@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
 import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
+import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 
 // Things we need to stub
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
@@ -14,14 +15,16 @@ describe('Licences - Add - Submit Fao Service', () => {
   let payload
   let session
   let sessionData
+  let yarStub
 
   beforeEach(() => {
-    payload = { fao: 'Accounts department' }
     sessionData = {}
 
     session = SessionModelStub(sessionData)
 
     vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
+
+    yarStub = YarStub()
   })
 
   afterEach(() => {
@@ -29,17 +32,23 @@ describe('Licences - Add - Submit Fao Service', () => {
   })
 
   describe('when called', () => {
-    it('saves the name or department to the session', async () => {
-      await SubmitFaoService(session.id, payload)
+    describe('and a value was entered', () => {
+      beforeEach(() => {
+        payload = { fao: 'Accounts department' }
+      })
 
-      expect(session.fao).toEqual('Accounts department')
-      expect(session.$update).toHaveBeenCalled()
-    })
+      it('saves the name or department to the session', async () => {
+        await SubmitFaoService(session.id, payload, yarStub)
 
-    it('returns the redirect URL for the "check" page', async () => {
-      const result = await SubmitFaoService(session.id, payload)
+        expect(session.fao).toEqual('Accounts department')
+        expect(session.$update).toHaveBeenCalled()
+      })
 
-      expect(result).toEqual({ redirectUrl: `/ext/licences/add/${session.id}/check` })
+      it('returns the redirect URL for the "check" page', async () => {
+        const result = await SubmitFaoService(session.id, payload, yarStub)
+
+        expect(result).toEqual({ redirectUrl: `/ext/licences/add/${session.id}/check` })
+      })
     })
 
     describe('and nothing was entered', () => {
@@ -48,16 +57,118 @@ describe('Licences - Add - Submit Fao Service', () => {
       })
 
       it('saves null to the session', async () => {
-        await SubmitFaoService(session.id, payload)
+        await SubmitFaoService(session.id, payload, yarStub)
 
         expect(session.fao).toBeNull()
         expect(session.$update).toHaveBeenCalled()
       })
 
       it('returns the redirect URL for the "check" page', async () => {
-        const result = await SubmitFaoService(session.id, payload)
+        const result = await SubmitFaoService(session.id, payload, yarStub)
 
         expect(result).toEqual({ redirectUrl: `/ext/licences/add/${session.id}/check` })
+      })
+    })
+
+    describe('and the check page', () => {
+      describe('has not been visited', () => {
+        beforeEach(() => {
+          session.checkPageVisited = false
+          session.fao = 'Accounts department'
+          payload = { fao: 'Permitting department' }
+        })
+
+        it('does not set a notification', async () => {
+          await SubmitFaoService(session.id, payload, yarStub)
+
+          expect(yarStub.flash).not.toHaveBeenCalled()
+        })
+      })
+
+      describe('has been visited', () => {
+        describe('and no value was previously entered', () => {
+          beforeEach(() => {
+            // NOTE: When submitted we always add an FAO property to the session, but set it to null if no FAO is set
+            session.checkPageVisited = true
+            session.fao = null
+          })
+
+          describe('and the FAO is left empty', () => {
+            beforeEach(() => {
+              payload = {}
+            })
+
+            it('does not set a notification', async () => {
+              await SubmitFaoService(session.id, payload, yarStub)
+
+              expect(yarStub.flash).not.toHaveBeenCalled()
+            })
+          })
+
+          describe('and an FAO is entered', () => {
+            beforeEach(() => {
+              payload = { fao: 'Accounts department' }
+            })
+
+            it('sets a notification', async () => {
+              await SubmitFaoService(session.id, payload, yarStub)
+
+              const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
+
+              expect(flashType).toEqual('notification')
+              expect(bannerMessage).toEqual({ text: 'Marked for the attention of updated', titleText: 'Updated' })
+            })
+          })
+        })
+
+        describe('and a value was previously entered', () => {
+          beforeEach(() => {
+            session.checkPageVisited = true
+            session.fao = 'Accounts department'
+          })
+
+          describe('and the FAO is left empty', () => {
+            beforeEach(() => {
+              payload = {}
+            })
+
+            it('sets a notification', async () => {
+              await SubmitFaoService(session.id, payload, yarStub)
+
+              const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
+
+              expect(flashType).toEqual('notification')
+              expect(bannerMessage).toEqual({ text: 'Marked for the attention of updated', titleText: 'Updated' })
+            })
+          })
+
+          describe('and the FAO is unchanged', () => {
+            beforeEach(() => {
+              payload = { fao: 'Accounts department' }
+            })
+
+            it('does not set a notification', async () => {
+              await SubmitFaoService(session.id, payload, yarStub)
+
+              expect(yarStub.flash).not.toHaveBeenCalled()
+            })
+          })
+
+          describe('and the FAO is changed', () => {
+            beforeEach(() => {
+              payload = { fao: 'Permitting department' }
+            })
+
+            it('sets a notification', async () => {
+              await SubmitFaoService(session.id, payload, yarStub)
+
+              const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
+
+              expect(flashType).toEqual('notification')
+              expect(bannerMessage).toEqual({ text: 'Marked for the attention of updated', titleText: 'Updated' })
+            })
+          })
+        })
       })
     })
   })
@@ -68,13 +179,13 @@ describe('Licences - Add - Submit Fao Service', () => {
     })
 
     it('does not save the session', async () => {
-      await SubmitFaoService(session.id, payload)
+      await SubmitFaoService(session.id, payload, yarStub)
 
       expect(session.$update).not.toHaveBeenCalled()
     })
 
     it('returns page data for the view, with errors', async () => {
-      const result = await SubmitFaoService(session.id, payload)
+      const result = await SubmitFaoService(session.id, payload, yarStub)
 
       expect(result).toEqual({
         activeNavBar: 'manage-access',
