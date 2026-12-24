@@ -79,9 +79,12 @@ export async function viewCancel(request, h) {
 }
 
 export async function viewCheck(request, h) {
-  const { sessionId } = request.params
+  const {
+    params: { sessionId },
+    yar
+  } = request
 
-  const pageData = await ViewCheckService(sessionId)
+  const pageData = await ViewCheckService(sessionId, yar)
 
   return h.view('licences/add/check.njk', pageData)
 }
