@@ -54,11 +54,13 @@ export async function submitFao(request, h) {
 
 export async function submitLicenceNumber(request, h) {
   const {
+    auth,
     payload,
-    params: { sessionId }
+    params: { sessionId },
+    yar
   } = request
 
-  const pageData = await SubmitLicenceNumberService(sessionId, payload, request.auth)
+  const pageData = await SubmitLicenceNumberService(sessionId, payload, auth, yar)
 
   if (pageData.error) {
     return h.view('licences/add/licence-number.njk', pageData)

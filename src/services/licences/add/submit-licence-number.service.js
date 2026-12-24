@@ -7,6 +7,7 @@
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 import { checkUrl } from 'water-abstraction-engine/lib/check-page.lib.js'
+import { flashNotification } from 'water-abstraction-engine/lib/general.lib.js'
 
 import FetchLicenceDal from '../../../dal/licences/add/fetch-licence.dal.js'
 import LicenceNumberPresenter from '../../../presenters/licences/add/licence-number.presenter.js'
@@ -18,10 +19,11 @@ import LicenceNumberValidator from '../../../validators/licences/add/licence-num
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
  * @param {object} auth - The auth object taken from `request.auth` containing user details
+ * @param {object} yar - The Hapi `request.yar` session manager passed on by the controller
  *
  * @returns {Promise<object>} The data formatted for the view template
  */
-export default async function submitLicenceNumberService(sessionId, payload, auth) {
+export default async function submitLicenceNumberService(sessionId, payload, auth, yar) {
   const session = await FetchSessionDal(sessionId)
 
   const { id: userId } = auth.credentials.user
@@ -31,6 +33,8 @@ export default async function submitLicenceNumberService(sessionId, payload, aut
   const validationResult = _validate(payload, licence, userId)
 
   if (!validationResult) {
+    _notification(session, licence, yar)
+
     await _save(session, licence)
 
     return {
@@ -46,6 +50,18 @@ export default async function submitLicenceNumberService(sessionId, payload, aut
     activeNavBar: 'manage-access',
     error: validationResult,
     ...pageData
+  }
+}
+
+/**
+ * We only notify if the check page has been visited. Before then, the user is still entering their answers for the
+ * first time and has not 'changed' anything.
+ *
+ * @private
+ */
+function _notification(session, licence, yar) {
+  if (session.checkPageVisited && session.licenceRef !== licence.licenceRef) {
+    flashNotification(yar, 'Updated', 'Licence number updated')
   }
 }
 
