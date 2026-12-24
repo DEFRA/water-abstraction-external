@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AddressHelper from 'water-abstraction-engine/test/helpers/address.helper.js'
 import LicenceModel from 'water-abstraction-engine/models/licence.model.js'
 import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
+import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
@@ -28,6 +29,7 @@ describe('Licences - Add - Submit Licence Number Service', () => {
   let session
   let sessionData
   let userId
+  let yarStub
 
   beforeEach(() => {
     licenceDocumentHeaderId = generateUUID()
@@ -56,6 +58,8 @@ describe('Licences - Add - Submit Licence Number Service', () => {
     fetchLicenceStub = vi.spyOn(FetchLicenceDal, 'default').mockResolvedValue(licence)
     vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
     licenceNumberValidatorSpy = vi.spyOn(LicenceNumberValidator, 'default')
+
+    yarStub = YarStub()
   })
 
   afterEach(() => {
@@ -64,19 +68,19 @@ describe('Licences - Add - Submit Licence Number Service', () => {
 
   describe('when called', () => {
     it('fetches the licence using the licence number', async () => {
-      await SubmitLicenceNumberService(session.id, payload, auth)
+      await SubmitLicenceNumberService(session.id, payload, auth, yarStub)
 
       expect(fetchLicenceStub).toHaveBeenCalledWith('01/123')
     })
 
     it('validates the licence number for the user', async () => {
-      await SubmitLicenceNumberService(session.id, payload, auth)
+      await SubmitLicenceNumberService(session.id, payload, auth, yarStub)
 
       expect(licenceNumberValidatorSpy).toHaveBeenCalledWith(payload, licence, userId)
     })
 
     it('saves the licence to the session', async () => {
-      await SubmitLicenceNumberService(session.id, payload, auth)
+      await SubmitLicenceNumberService(session.id, payload, auth, yarStub)
 
       expect(session.address).toEqual(address)
       expect(session.licenceDocumentHeaderId).toEqual(licenceDocumentHeaderId)
@@ -86,25 +90,61 @@ describe('Licences - Add - Submit Licence Number Service', () => {
       expect(session.$update).toHaveBeenCalled()
     })
 
-    describe('and the check page has not been visited', () => {
-      it('returns the redirect URL for the "fao" page', async () => {
-        const result = await SubmitLicenceNumberService(session.id, payload, auth)
+    describe('and the check page', () => {
+      describe('has not been visited', () => {
+        beforeEach(() => {
+          session.licenceRef = '01/321'
+        })
 
-        expect(result).toEqual({ redirectUrl: `/ext/licences/add/${session.id}/fao` })
+        it('does not set a notification', async () => {
+          await SubmitLicenceNumberService(session.id, payload, auth, yarStub)
+
+          expect(yarStub.flash).not.toHaveBeenCalled()
+        })
+
+        it('returns the redirect URL for the "fao" page', async () => {
+          const result = await SubmitLicenceNumberService(session.id, payload, auth, yarStub)
+
+          expect(result).toEqual({ redirectUrl: `/ext/licences/add/${session.id}/fao` })
+        })
       })
-    })
 
-    describe('and the check page has been visited', () => {
-      beforeEach(() => {
-        session = SessionModelStub({ checkPageVisited: true })
+      describe('has been visited', () => {
+        beforeEach(() => {
+          session.checkPageVisited = true
+          session.licenceRef = '01/123'
+        })
 
-        vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
-      })
+        it('returns the redirect URL for the "check" page', async () => {
+          const result = await SubmitLicenceNumberService(session.id, payload, auth, yarStub)
 
-      it('returns the redirect URL for the "check" page', async () => {
-        const result = await SubmitLicenceNumberService(session.id, payload, auth)
+          expect(result).toEqual({ redirectUrl: `/ext/licences/add/${session.id}/check` })
+        })
 
-        expect(result).toEqual({ redirectUrl: `/ext/licences/add/${session.id}/check` })
+        describe('and the "session" and "payload" value', () => {
+          describe('match', () => {
+            it('does not set a notification', async () => {
+              await SubmitLicenceNumberService(session.id, payload, auth, yarStub)
+
+              expect(yarStub.flash).not.toHaveBeenCalled()
+            })
+          })
+
+          describe('do not match', () => {
+            beforeEach(() => {
+              session.licenceRef = '01/321'
+            })
+
+            it('sets a notification', async () => {
+              await SubmitLicenceNumberService(session.id, payload, auth, yarStub)
+
+              const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
+
+              expect(flashType).toEqual('notification')
+              expect(bannerMessage).toEqual({ text: 'Licence number updated', titleText: 'Updated' })
+            })
+          })
+        })
       })
     })
   })
@@ -116,13 +156,13 @@ describe('Licences - Add - Submit Licence Number Service', () => {
       })
 
       it('does not fetch the licence', async () => {
-        await SubmitLicenceNumberService(session.id, payload, auth)
+        await SubmitLicenceNumberService(session.id, payload, auth, yarStub)
 
         expect(fetchLicenceStub).not.toHaveBeenCalled()
       })
 
       it('returns page data for the view, with errors', async () => {
-        const result = await SubmitLicenceNumberService(session.id, payload, auth)
+        const result = await SubmitLicenceNumberService(session.id, payload, auth, yarStub)
 
         expect(result).toEqual({
           activeNavBar: 'manage-access',
@@ -146,13 +186,13 @@ describe('Licences - Add - Submit Licence Number Service', () => {
       })
 
       it('fetches the licence using the licence number', async () => {
-        await SubmitLicenceNumberService(session.id, payload, auth)
+        await SubmitLicenceNumberService(session.id, payload, auth, yarStub)
 
         expect(fetchLicenceStub).toHaveBeenCalledWith('01/123')
       })
 
       it('returns page data for the view, with errors', async () => {
-        const result = await SubmitLicenceNumberService(session.id, payload, auth)
+        const result = await SubmitLicenceNumberService(session.id, payload, auth, yarStub)
 
         expect(result).toEqual({
           activeNavBar: 'manage-access',

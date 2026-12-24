@@ -40,10 +40,11 @@ export async function submitCheck(request, h) {
 export async function submitFao(request, h) {
   const {
     payload,
-    params: { sessionId }
+    params: { sessionId },
+    yar
   } = request
 
-  const pageData = await SubmitFaoService(sessionId, payload)
+  const pageData = await SubmitFaoService(sessionId, payload, yar)
 
   if (pageData.error) {
     return h.view('licences/add/fao.njk', pageData)
@@ -54,11 +55,13 @@ export async function submitFao(request, h) {
 
 export async function submitLicenceNumber(request, h) {
   const {
+    auth,
     payload,
-    params: { sessionId }
+    params: { sessionId },
+    yar
   } = request
 
-  const pageData = await SubmitLicenceNumberService(sessionId, payload, request.auth)
+  const pageData = await SubmitLicenceNumberService(sessionId, payload, auth, yar)
 
   if (pageData.error) {
     return h.view('licences/add/licence-number.njk', pageData)
@@ -76,9 +79,12 @@ export async function viewCancel(request, h) {
 }
 
 export async function viewCheck(request, h) {
-  const { sessionId } = request.params
+  const {
+    params: { sessionId },
+    yar
+  } = request
 
-  const pageData = await ViewCheckService(sessionId)
+  const pageData = await ViewCheckService(sessionId, yar)
 
   return h.view('licences/add/check.njk', pageData)
 }
