@@ -3,6 +3,8 @@
  * @module NewEmailPresenter
  */
 
+import { formatEmail } from 'water-abstraction-engine/presenters/base.presenter.js'
+
 /**
  * Formats data for the '/users/change-email/{sessionId}/new-email' page
  *
@@ -17,8 +19,8 @@ export default function newEmailPresenter(confirmEmail, email) {
       href: '/account',
       text: 'Back'
     },
-    confirmEmail: confirmEmail ?? null,
-    email: email ?? null,
+    confirmEmail: formatEmail(confirmEmail),
+    email: formatEmail(email),
     pageTitle: 'Change your email address'
   }
 }
