@@ -14,11 +14,11 @@ describe('Licences - Add - Create User Verification DAL', () => {
 
   let licenceDocumentHeaderId
   let result
-  let userId
+  let user
 
   beforeEach(() => {
     licenceDocumentHeaderId = generateUUID()
-    userId = generateUUID()
+    user = { id: generateUUID(), licenceEntityId: generateUUID() }
 
     vi.useFakeTimers({ now: date, toFake: ['Date'] })
   })
@@ -32,19 +32,20 @@ describe('Licences - Add - Create User Verification DAL', () => {
 
   describe('when called', () => {
     it('returns the created user verification', async () => {
-      result = await CreateUserVerificationDal(userId, licenceDocumentHeaderId, 'AB3cd')
+      result = await CreateUserVerificationDal(user, licenceDocumentHeaderId, 'AB3cd')
 
       expect(result).toEqual({
         createdAt: date.toISOString(),
         id: result.id,
-        userId,
+        licenceEntityId: user.licenceEntityId,
+        userId: user.id,
         verificationCode: 'AB3cd',
         verificationMethod: 'post'
       })
     })
 
     it('creates the user verification', async () => {
-      result = await CreateUserVerificationDal(userId, licenceDocumentHeaderId, 'AB3cd')
+      result = await CreateUserVerificationDal(user, licenceDocumentHeaderId, 'AB3cd')
 
       const userVerification = await UserVerificationModel.query().findById(result.id)
 
@@ -52,8 +53,8 @@ describe('Licences - Add - Create User Verification DAL', () => {
         companyEntityId: null,
         createdAt: date,
         id: result.id,
-        licenceEntityId: null,
-        userId,
+        licenceEntityId: user.licenceEntityId,
+        userId: user.id,
         verificationCode: 'AB3cd',
         verificationMethod: 'post',
         verifiedAt: null
@@ -61,7 +62,7 @@ describe('Licences - Add - Create User Verification DAL', () => {
     })
 
     it('links the user verification to the licence document header', async () => {
-      result = await CreateUserVerificationDal(userId, licenceDocumentHeaderId, 'AB3cd')
+      result = await CreateUserVerificationDal(user, licenceDocumentHeaderId, 'AB3cd')
 
       const userVerificationDocuments = await UserVerificationDocumentModel.query().where(
         'userVerificationId',
