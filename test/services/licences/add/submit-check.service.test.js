@@ -29,14 +29,14 @@ describe('Licences - Add - Submit Check service', () => {
   let notification
   let sendSecurityCodeLetterStub
   let session
-  let userId
+  let user
 
   beforeEach(() => {
     licenceDocumentHeaderId = generateUUID()
     notification = { id: generateUUID() }
-    userId = generateUUID()
+    user = { id: generateUUID(), licenceEntityId: generateUUID() }
 
-    auth = { credentials: { user: { id: userId } } }
+    auth = { credentials: { user } }
 
     session = SessionModelStub({
       address: AddressHelper.defaults(),
@@ -63,7 +63,7 @@ describe('Licences - Add - Submit Check service', () => {
     it('creates the user verification with a new security code', async () => {
       await SubmitCheckService(session.id, auth)
 
-      expect(createUserVerificationStub).toHaveBeenCalledWith(userId, licenceDocumentHeaderId, 'AB3cd')
+      expect(createUserVerificationStub).toHaveBeenCalledWith(user, licenceDocumentHeaderId, 'AB3cd')
     })
 
     it('creates the security code letter notification and sends the letter', async () => {
