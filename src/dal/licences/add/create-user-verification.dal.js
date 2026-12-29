@@ -13,17 +13,20 @@ import { generateUUID, timestampForPostgres } from 'water-abstraction-engine/lib
  * The verification and the link to the licence's document header are created in one transaction so we never leave a
  * verification without its licence.
  *
- * @param {string} userId - The UUID of the user adding the licence
+ * @param {object} user - The `user` property of the auth object taken from `request.auth` containing user details
  * @param {string} licenceDocumentHeaderId - The UUID of the licence's document header
  * @param {string} verificationCode - The security code sent to the user in the letter
  *
  * @returns {Promise<object>} The created user verification
  */
-export default async function createUserVerificationDal(userId, licenceDocumentHeaderId, verificationCode) {
+export default async function createUserVerificationDal(user, licenceDocumentHeaderId, verificationCode) {
+  const { id: userId, licenceEntityId } = user
+
   return UserVerificationModel.transaction(async (trx) => {
     const userVerification = await UserVerificationModel.query(trx).insert({
       createdAt: timestampForPostgres(),
       id: generateUUID(),
+      licenceEntityId,
       userId,
       verificationCode,
       verificationMethod: 'post'

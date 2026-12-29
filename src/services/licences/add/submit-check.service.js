@@ -32,11 +32,9 @@ import SendSecurityCodeLetterService from './send-security-code-letter.service.j
 export default async function submitCheckService(sessionId, auth) {
   const session = await FetchSessionDal(sessionId)
 
-  const { id: userId } = auth.credentials.user
-
   const securityCode = GenerateSecurityCodeService()
 
-  await CreateUserVerificationDal(userId, session.licenceDocumentHeaderId, securityCode)
+  await CreateUserVerificationDal(auth.credentials.user, session.licenceDocumentHeaderId, securityCode)
 
   const notificationData = SecurityCodeNotificationPresenter(session, securityCode)
 
