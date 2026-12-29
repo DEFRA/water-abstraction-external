@@ -46,6 +46,18 @@ describe('Users - Change Email - New Email Service', () => {
     })
   })
 
+  describe('when the email addresses are submitted in different cases', () => {
+    beforeEach(() => {
+      payload = { confirmEmail: 'new@EXAMPLE.com', email: 'New@Example.com' }
+    })
+
+    it('saves the email address in lowercase', async () => {
+      await SubmitNewEmailService(session.id, payload, auth)
+
+      expect(session.newEmail).toEqual('new@example.com')
+    })
+  })
+
   describe('when validation fails', () => {
     beforeEach(() => {
       payload = { confirmEmail: 'current@example.com', email: 'current@example.com' }

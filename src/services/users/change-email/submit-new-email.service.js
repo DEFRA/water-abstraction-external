@@ -5,7 +5,7 @@
  */
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
-import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
+import { formatEmail, formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
 import NewEmailPresenter from '../../../presenters/users/change-email/new-email.presenter.js'
 import NewEmailValidator from '../../../validators/users/change-email/new-email.validator.js'
@@ -32,7 +32,7 @@ export default async function submitNewEmailService(sessionId, payload, auth) {
     return {}
   }
 
-  const pageData = NewEmailPresenter(payload?.confirmEmail, payload?.email)
+  const pageData = NewEmailPresenter(payload.confirmEmail, payload.email)
 
   return {
     error: validationResult,
@@ -41,7 +41,7 @@ export default async function submitNewEmailService(sessionId, payload, auth) {
 }
 
 async function _save(session, payload) {
-  session.newEmail = payload.email
+  session.newEmail = formatEmail(payload.email)
 
   return session.$update()
 }
