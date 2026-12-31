@@ -7,9 +7,9 @@
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
 import FindUserVerificationService from './find-user-verification.service.js'
+import ProcessUserVerificationService from './process-user-verification.service.js'
 import SecurityCodePresenter from '../../../presenters/licences/register/security-code.presenter.js'
 import SecurityCodeValidator from '../../../validators/licences/register/security-code.validator.js'
-import VerifyUserVerificationDal from '../../../dal/licences/register/verify-user-verification.dal.js'
 
 /**
  * Orchestrates validating the data for the '/licences/register/security-code' page
@@ -25,7 +25,7 @@ export default async function submitSecurityCodeService(payload, auth) {
   const validationResult = _validate(payload, userVerification)
 
   if (!validationResult) {
-    await VerifyUserVerificationDal(userVerification.id, userVerification.companyEntityId)
+    await ProcessUserVerificationService(userVerification, auth.credentials.user.id)
 
     return {}
   }
