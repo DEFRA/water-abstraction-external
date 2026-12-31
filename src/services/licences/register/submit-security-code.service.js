@@ -47,6 +47,16 @@ async function _fetchUserVerification(user, securityCode) {
   return FindUserVerificationService(user, securityCode)
 }
 
+/**
+ * Ideally, we validate that a security code has been entered and is at least 5 characters before bothering to query the
+ * DB. That would just leave confirming it matches a record linked to the user.
+ *
+ * But because of security, we don't want to reveal whether a security code is missing or incorrect. Therefore, we
+ * return the same message regardless of the issue. Because of this, it is much simpler to 'code' if we keep all the
+ * validation logic together, which necessitates querying the DB even if the security code is missing or too short/long.
+ *
+ * @private
+ */
 function _validate(payload, userVerification) {
   const validationResult = SecurityCodeValidator(payload, userVerification)
 
