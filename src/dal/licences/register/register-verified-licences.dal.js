@@ -1,6 +1,6 @@
 /**
  * Completes a user verification, registering its licences to the user's company
- * @module VerifyUserVerificationDal
+ * @module RegisterVerifiedLicencesDal
  */
 
 import LicenceDocumentHeaderModel from 'water-abstraction-engine/models/licence-document-header.model.js'
@@ -18,7 +18,7 @@ import { timestampForPostgres } from 'water-abstraction-engine/lib/general.lib.j
  * @param {string} userVerificationId - The UUID of the user verification
  * @param {string} companyEntityId - The UUID of the "company" entity the user is the primary user for
  */
-export default async function verifyUserVerificationDal(userVerificationId, companyEntityId) {
+export default async function registerVerifiedLicencesDal(userVerificationId, companyEntityId) {
   const timestamp = timestampForPostgres()
 
   await UserVerificationModel.transaction(async (trx) => {
