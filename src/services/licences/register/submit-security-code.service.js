@@ -6,7 +6,7 @@
 
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
-import FetchUserVerificationService from './fetch-user-verification.service.js'
+import FindUserVerificationService from './find-user-verification.service.js'
 import SecurityCodePresenter from '../../../presenters/licences/register/security-code.presenter.js'
 import SecurityCodeValidator from '../../../validators/licences/register/security-code.validator.js'
 import VerifyUserVerificationDal from '../../../dal/licences/register/verify-user-verification.dal.js'
@@ -44,7 +44,7 @@ async function _fetchUserVerification(user, securityCode) {
     return null
   }
 
-  return FetchUserVerificationService(user, securityCode)
+  return FindUserVerificationService(user, securityCode)
 }
 
 function _validate(payload, userVerification) {

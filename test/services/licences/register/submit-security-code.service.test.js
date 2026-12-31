@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
-import * as FetchUserVerificationService from '../../../../src/services/licences/register/fetch-user-verification.service.js'
+import * as FindUserVerificationService from '../../../../src/services/licences/register/find-user-verification.service.js'
 import * as VerifyUserVerificationDal from '../../../../src/dal/licences/register/verify-user-verification.dal.js'
 
 // Thing under test
@@ -29,7 +29,7 @@ describe('Licences - Register - Submit Security Code Service', () => {
     auth = { credentials: { user } }
 
     fetchUserVerificationStub = vi
-      .spyOn(FetchUserVerificationService, 'default')
+      .spyOn(FindUserVerificationService, 'default')
       .mockResolvedValue({ companyEntityId, id: userVerificationId })
     verifyUserVerificationStub = vi.spyOn(VerifyUserVerificationDal, 'default').mockResolvedValue()
   })
