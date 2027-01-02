@@ -3,6 +3,10 @@
  * @module ProcessUserVerificationService
  */
 
+import CreatePrimaryEntitiesDal from '../../../dal/licences/register/create-primary-entities.dal.js'
+import DeterminePrimaryCompanyEntityDal from '../../../dal/licences/register/determine-primary-company-entity.dal.js'
+import RegisterVerifiedLicencesDal from '../../../dal/licences/register/register-verified-licences.dal.js'
+
 /**
  * Processes a verified user verification, registering its licences to the user's company once created
  *
@@ -50,10 +54,28 @@
  * In this case we need to create the appropriate company `LicenceEntity` and primary user `LicenceEntityRole` records.
  * _Then_ we link the newly created company entity to the licences.
  *
- * @param {module:UserVerificationModel} userVerification - The verified user verification containing the licences to be
+ * @param {module:UserVerificationModel} userVerification - The verified user verification linked to the licences to be
  * registered
- * @param {object} user - The `user` property of the auth object taken from `request.auth` containing user details
+ * @param {string} userId - The UUID of the user who submitted the verified security code
  */
-export default async function processUserVerificationService(userVerification, user) {
-  // Implementation goes here
+export default async function processUserVerificationService(userVerification, userId) {
+  const companyEntityId = await _determineCompanyEntityId(userVerification, userId)
+
+  await RegisterVerifiedLicencesDal(userVerification.id, companyEntityId)
+}
+
+async function _determineCompanyEntityId(userVerification, userId) {
+  const { companyEntityId } = userVerification
+
+  if (companyEntityId) {
+    return companyEntityId
+  }
+
+  const existingCompanyEntityId = await DeterminePrimaryCompanyEntityDal(userId)
+
+  if (existingCompanyEntityId) {
+    return existingCompanyEntityId
+  }
+
+  return CreatePrimaryEntitiesDal(userVerification)
 }
