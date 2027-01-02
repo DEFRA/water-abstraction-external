@@ -10,6 +10,8 @@ import { generateExternalEmailAddress, generateUUID } from 'water-abstraction-en
 import UpdateUserPasswordDal from '../../../src/dal/users/update-user-password.dal.js'
 
 describe('Users - Update User Password DAL', () => {
+  const date = new Date('2026-12-22T10:00:00.000Z')
+
   let otherUser
   let user
 
@@ -29,11 +31,14 @@ describe('Users - Update User Password DAL', () => {
   })
 
   beforeEach(() => {
+    vi.useFakeTimers({ now: date, toFake: ['Date'] })
+
     vi.spyOn(UserModel, 'generateHashedPassword').mockReturnValue('hashed-password')
   })
 
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.useRealTimers()
   })
 
   describe('when called', () => {
@@ -44,7 +49,8 @@ describe('Users - Update User Password DAL', () => {
 
       expect(updatedUser).toEqual({
         ...user,
-        password: 'hashed-password'
+        password: 'hashed-password',
+        updatedAt: date
       })
     })
 
