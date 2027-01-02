@@ -5,33 +5,29 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
-import * as FetchUserVerificationService from '../../../../src/services/licences/register/fetch-user-verification.service.js'
-import * as VerifyUserVerificationDal from '../../../../src/dal/licences/register/verify-user-verification.dal.js'
+import * as FindUserVerificationService from '../../../../src/services/licences/register/find-user-verification.service.js'
+import * as ProcessUserVerificationService from '../../../../src/services/licences/register/process-user-verification.service.js'
 
 // Thing under test
 import SubmitSecurityCodeService from '../../../../src/services/licences/register/submit-security-code.service.js'
 
 describe('Licences - Register - Submit Security Code Service', () => {
   let auth
-  let companyEntityId
   let fetchUserVerificationStub
   let payload
   let user
-  let userVerificationId
-  let verifyUserVerificationStub
+  let userVerification
+  let registerLicenceStub
 
   beforeEach(() => {
-    companyEntityId = generateUUID()
-    userVerificationId = generateUUID()
+    userVerification = { companyEntityId: generateUUID(), id: generateUUID() }
 
     user = { id: generateUUID(), licenceEntityId: generateUUID() }
 
     auth = { credentials: { user } }
 
-    fetchUserVerificationStub = vi
-      .spyOn(FetchUserVerificationService, 'default')
-      .mockResolvedValue({ companyEntityId, id: userVerificationId })
-    verifyUserVerificationStub = vi.spyOn(VerifyUserVerificationDal, 'default').mockResolvedValue()
+    fetchUserVerificationStub = vi.spyOn(FindUserVerificationService, 'default').mockResolvedValue(userVerification)
+    registerLicenceStub = vi.spyOn(ProcessUserVerificationService, 'default').mockResolvedValue()
   })
 
   afterEach(() => {
@@ -52,7 +48,7 @@ describe('Licences - Register - Submit Security Code Service', () => {
     it('verifies the user verification', async () => {
       await SubmitSecurityCodeService(payload, auth)
 
-      expect(verifyUserVerificationStub).toHaveBeenCalledWith(userVerificationId, companyEntityId)
+      expect(registerLicenceStub).toHaveBeenCalledWith(userVerification, user.id)
     })
 
     it('continues the journey', async () => {
@@ -72,7 +68,7 @@ describe('Licences - Register - Submit Security Code Service', () => {
     it('does not verify a user verification', async () => {
       await SubmitSecurityCodeService(payload, auth)
 
-      expect(verifyUserVerificationStub).not.toHaveBeenCalled()
+      expect(registerLicenceStub).not.toHaveBeenCalled()
     })
 
     it('returns page data for the view, with errors', async () => {
@@ -105,7 +101,7 @@ describe('Licences - Register - Submit Security Code Service', () => {
     it('does not verify a user verification', async () => {
       await SubmitSecurityCodeService(payload, auth)
 
-      expect(verifyUserVerificationStub).not.toHaveBeenCalled()
+      expect(registerLicenceStub).not.toHaveBeenCalled()
     })
 
     it('returns page data for the view, with errors', async () => {

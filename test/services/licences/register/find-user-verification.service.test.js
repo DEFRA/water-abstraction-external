@@ -8,9 +8,9 @@ import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 import * as FetchUserVerificationsDal from '../../../../src/dal/licences/register/fetch-user-verifications.dal.js'
 
 // Thing under test
-import FetchUserVerificationService from '../../../../src/services/licences/register/fetch-user-verification.service.js'
+import FindUserVerificationService from '../../../../src/services/licences/register/find-user-verification.service.js'
 
-describe('Licences - Register - Fetch User Verification Service', () => {
+describe('Licences - Register - Find User Verification Service', () => {
   let fetchUserVerificationsStub
   let licenceEntityId
   let user
@@ -38,7 +38,7 @@ describe('Licences - Register - Fetch User Verification Service', () => {
     })
 
     it('fetches the user verifications for the security code', async () => {
-      await FetchUserVerificationService(user, 'aB3xK')
+      await FindUserVerificationService(user, 'aB3xK')
 
       expect(fetchUserVerificationsStub).toHaveBeenCalledWith('aB3xK')
     })
@@ -54,7 +54,7 @@ describe('Licences - Register - Fetch User Verification Service', () => {
     })
 
     it('returns the user verification', async () => {
-      const result = await FetchUserVerificationService(user, 'aB3xK')
+      const result = await FindUserVerificationService(user, 'aB3xK')
 
       expect(result).toEqual(userVerifications[0])
     })
@@ -68,7 +68,7 @@ describe('Licences - Register - Fetch User Verification Service', () => {
     })
 
     it('returns the user verification', async () => {
-      const result = await FetchUserVerificationService(user, 'aB3xK')
+      const result = await FindUserVerificationService(user, 'aB3xK')
 
       expect(result).toEqual(userVerifications[0])
     })
@@ -85,7 +85,7 @@ describe('Licences - Register - Fetch User Verification Service', () => {
     })
 
     it('returns the user verification with the user ID', async () => {
-      const result = await FetchUserVerificationService(user, 'aB3xK')
+      const result = await FindUserVerificationService(user, 'aB3xK')
 
       expect(result).toEqual(userVerifications[0])
     })
@@ -102,7 +102,7 @@ describe('Licences - Register - Fetch User Verification Service', () => {
     })
 
     it('returns undefined', async () => {
-      const result = await FetchUserVerificationService(user, 'aB3xK')
+      const result = await FindUserVerificationService(user, 'aB3xK')
 
       expect(result).toBeUndefined()
     })
@@ -114,7 +114,7 @@ describe('Licences - Register - Fetch User Verification Service', () => {
     })
 
     it('returns undefined', async () => {
-      const result = await FetchUserVerificationService(user, 'aB3xK')
+      const result = await FindUserVerificationService(user, 'aB3xK')
 
       expect(result).toBeUndefined()
     })

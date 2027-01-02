@@ -1,13 +1,13 @@
 /**
- * Fetches the user's outstanding user verification for the given security code
+ * Fetches user verifications for the given security code and finds the one for the user
  *
- * @module FetchUserVerificationService
+ * @module FindUserVerificationService
  */
 
 import FetchUserVerificationsDal from '../../../dal/licences/register/fetch-user-verifications.dal.js'
 
 /**
- * Fetches the user's outstanding user verification for the given security code
+ * Fetches user verifications for the given security code and finds the one for the user
  *
  * Security codes are short and not unique, so more than one user verification can match. We use the first that belongs
  * to the user. Those with a `userId` are returned first, so they take priority over legacy ones.
@@ -17,7 +17,7 @@ import FetchUserVerificationsDal from '../../../dal/licences/register/fetch-user
  *
  * @returns {Promise<object|undefined>} The user's matching user verification, if there is one
  */
-export default async function fetchUserVerificationService(user, securityCode) {
+export default async function findUserVerificationService(user, securityCode) {
   const userVerifications = await FetchUserVerificationsDal(securityCode)
 
   return userVerifications.find((userVerification) => {

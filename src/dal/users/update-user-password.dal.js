@@ -4,6 +4,7 @@
  */
 
 import UserModel from 'water-abstraction-engine/models/user.model.js'
+import { timestampForPostgres } from 'water-abstraction-engine/lib/general.lib.js'
 
 /**
  * Set a new password for the external user with the given ID
@@ -15,7 +16,7 @@ import UserModel from 'water-abstraction-engine/models/user.model.js'
  */
 export default async function updateUserPasswordDal(userId, password) {
   await UserModel.query()
-    .patch({ password: UserModel.generateHashedPassword(password) })
+    .patch({ password: UserModel.generateHashedPassword(password), updatedAt: timestampForPostgres() })
     .where('id', userId)
     .where('application', 'water_vml')
 }
