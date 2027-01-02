@@ -23,7 +23,7 @@ import LicenceEntityRoleModel from 'water-abstraction-engine/models/licence-enti
  *
  * @param {string} userId - The user ID of the user whose primary company entity is being determined
  *
- * @returns {Promise<string>} The primary company entity ID for the user, if found
+ * @returns {Promise<string|undefined>} The primary company entity ID for the user, if found
  */
 export default async function determinePrimaryCompanyEntityDal(userId) {
   const result = await LicenceEntityRoleModel.query()

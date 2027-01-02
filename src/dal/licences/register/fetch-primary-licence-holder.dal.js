@@ -19,8 +19,9 @@ import { db } from 'water-abstraction-engine/db/db.js'
  *
  * > This was not our design! We're forced to work with the legacy design until the whole service is migrated!
  *
- * @param {*} userVerificationId - The ID of the user verification to fetch the primary licence holder for
- * @returns {Promise<{object}>} The company ID and name of the primary licence holder
+ * @param {string} userVerificationId - The ID of the user verification to fetch the primary licence holder for
+ *
+ * @returns {Promise<object>} The company ID and name of the primary licence holder
  */
 export default async function fetchPrimaryLicenceHolderDal(userVerificationId) {
   const params = [userVerificationId]
