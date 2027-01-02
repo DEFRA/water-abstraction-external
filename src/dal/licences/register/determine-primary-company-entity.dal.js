@@ -27,7 +27,7 @@ import LicenceEntityRoleModel from 'water-abstraction-engine/models/licence-enti
  */
 export default async function determinePrimaryCompanyEntityDal(userId) {
   const result = await LicenceEntityRoleModel.query()
-    .select(['licenceEntityRoles.companyEntityId', 'licenceEntityRoles.id'])
+    .select(['licenceEntityRoles.companyEntityId'])
     .innerJoin('users', 'users.licenceEntityId', 'licenceEntityRoles.licenceEntityId')
     .where('users.id', userId)
     .where('licenceEntityRoles.role', 'primary_user')
